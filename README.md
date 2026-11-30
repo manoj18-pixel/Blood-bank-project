@@ -17,8 +17,10 @@ Blood is **never bought or sold** on BloodLink. There are no payments, no middle
 - 90-day donation cooldown with eligibility dates and automatic unavailability after donation.
 - In-app notification inbox with unread counts.
 - Admin console for users, requests, verification, suspension and audit logging.
+- **AI assistant chat widget** with an offline answer engine and optional Gemini/OpenAI support.
+- **AI SMS / WhatsApp reminders** for compatible donors (preview mode without Twilio keys).
 - Responsive vanilla CSS design system, accessible markup and CSRF protection.
-- Automated pytest suite (125 tests) covering auth, matching, eligibility, requests, offers, privacy, notifications, admin, profile, security, admin bootstrap and deployment config.
+- Automated pytest suite (142 tests) covering auth, matching, eligibility, requests, offers, privacy, notifications, admin, profile, security, admin bootstrap, AI assistant, messaging and deployment config.
 
 ---
 
@@ -88,6 +90,38 @@ The seed also includes open requests, a matched request with an accepted offer, 
 
 ---
 
+## AI assistant and reminders
+
+The **Ask BloodLink AI** widget is on every page. It works immediately with a
+built-in answer engine; no key or payment is needed. For live answers set:
+
+| Key | Value |
+|---|---|
+| `AI_PROVIDER` | `gemini` (default) or `openai` |
+| `AI_API_KEY` | your provider API key |
+| `AI_MODEL` | optional model override |
+
+The assistant never receives or returns phone numbers, emails, addresses or
+patient names. If the provider is unavailable it falls back to the local answers.
+
+Admins can open **Admin → AI reminders** to notify compatible, available donors
+by SMS or WhatsApp. Without Twilio credentials it runs in **preview mode**: the
+messages are logged and counted, but nothing is sent or charged. To deliver for
+real, set:
+
+| Key | Value |
+|---|---|
+| `TWILIO_ACCOUNT_SID` | Twilio account SID |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token |
+| `TWILIO_FROM_NUMBER` | SMS sender number (E.164) |
+| `TWILIO_WHATSAPP_NUMBER` | optional WhatsApp sender |
+| `REMINDER_BATCH_LIMIT` | max donors per request (default 20) |
+
+Reminders contain only the blood group, city, hospital, needed-by date and a
+site link — never requester contact details.
+
+---
+
 ## Running the tests
 
 ```powershell
@@ -100,7 +134,7 @@ python -m pytest --cov=app --cov-report=term-missing
 
 The suite uses an in-memory SQLite database, so it never touches `instance/bloodlink.db`. CSRF and rate limiting are disabled **only** in the testing configuration.
 
-Latest local result: **125 passed**, 90% total coverage.
+Latest local result: **142 passed**, 90% total coverage.
 
 ### What is covered
 
@@ -116,6 +150,8 @@ Latest local result: **125 passed**, 90% total coverage.
 | `tests/test_admin.py` | Access control, suspension, request moderation, audit log |
 | `tests/test_profile.py` | Profile updates, validation, availability, password change |
 | `tests/test_security.py` | Headers, cookie flags, masking, role-injection resistance |
+| `tests/test_ai_assistant.py` | Chat endpoint, local answers, provider fallback, privacy |
+| `tests/test_messaging.py` | SMS/WhatsApp preview, donor selection, admin access, audit log |
 
 ---
 
@@ -153,9 +189,11 @@ normalised to the psycopg 3 driver automatically.
 │   │   ├── notifications.py   # In-app notifications
 │   │   ├── tokens.py          # Single-use verification/reset tokens
 │   │   ├── mailer.py          # Optional SMTP (logs links in development)
+│   │   ├── ai.py              # Offline/online assistant answers
+│   │   ├── messaging.py       # SMS / WhatsApp reminders (Twilio + preview)
 │   │   └── audit.py           # Admin audit trail
 │   ├── blueprints/            # main, auth, donors, requests, offers, profile,
-│   │                          # notifications, admin
+│   │                          # notifications, admin, ai
 │   ├── templates/             # Jinja layouts, macros, pages, error states
 │   ├── static/css/app.css     # Design system and responsive layout
 │   └── static/js/app.js       # Progressive enhancements

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import status_badge %}
+
+{% block title %}AI reminders{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Administrator</span>
+      <h1>AI reminders</h1>
+      <p class="muted mb-0">Notify compatible, available donors about active requests by SMS or WhatsApp.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">Overview</a>
+    </div>
+  </div>
+
+  <div class="callout {{ 'callout-success' if messaging_configured else 'callout-warning' }} mb-2">
+    {% if messaging_configured %}
+      <strong>Twilio is connected.</strong> Reminders will be delivered to donor phone numbers.
+    {% else %}
+      <strong>Preview mode.</strong> Add <code>TWILIO_ACCOUNT_SID</code>, <code>TWILIO_AUTH_TOKEN</code>
+      and <code>TWILIO_FROM_NUMBER</code> to actually send SMS/WhatsApp messages.
+      Nothing is charged or sent until you do.
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Active requests</h2></div>
+    {% if requests %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Request</th><th>Group</th><th>City</th><th>Needed by</th><th>Status</th><th>Send reminder</th></tr>
+          </thead>
+          <tbody>
+            {% for r in requests %}
+              <tr>
+                <td><a href="{{ url_for('requests.detail', request_id=r.id) }}">#{{ r.id }} · {{ r.hospital_name }}</a></td>
+                <td><span class="blood-pill">{{ r.blood_group }}</span></td>
+                <td>{{ r.city }}</td>
+                <td class="small">{{ r.needed_by|dt }}</td>
+                <td>{{ status_badge(r.status) }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('admin.send_reminder', request_id=r.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="channel" class="form-control" aria-label="Reminder channel for request {{ r.id }}">
+                      {% for channel in channels %}
+                        <option value="{{ channel }}">{{ channel|upper }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-primary btn-sm" type="submit">Send</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card-body"><p class="muted small mb-0">No active requests right now.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="callout mb-2">
+    Messages contain only the blood group, city, hospital, date and a link. Donor
+    phone numbers and requester contact details are never included in a broadcast.
+  </div>
+</div>
+{% endblock %}

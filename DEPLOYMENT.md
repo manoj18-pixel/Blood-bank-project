@@ -243,6 +243,14 @@ Add these in **Project → Settings → Environment Variables** (Production):
 | `ADMIN_PASSWORD` | strong password for the administrator account |
 | `ADMIN_NAME` | optional display name (default `BloodLink Admin`) |
 
+Optional AI features (both work without these keys in reduced mode):
+
+| Key | Value |
+|---|---|
+| `AI_PROVIDER` / `AI_API_KEY` / `AI_MODEL` | live AI chat answers (offline engine used otherwise) |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | real SMS reminders (preview mode otherwise) |
+| `TWILIO_WHATSAPP_NUMBER` | optional WhatsApp sender |
+
 Then open **Deployments → … → Redeploy** so the variables take effect.
 
 > Without a PostgreSQL URL the app still starts, but it falls back to SQLite in

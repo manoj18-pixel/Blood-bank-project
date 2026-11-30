@@ -17,6 +17,7 @@ from app.constants import REQUEST_STATUSES
 from app.extensions import db
 from app.models import AuditLog, BloodRequest, Donation, DonorResponse, User
 from app.services.audit import log_action
+from app.services.messaging import CHANNELS, broadcast_reminder, is_configured
 from app.services.notifications import notify
 from app.utils.decorators import admin_required
 from app.utils.time import utcnow
@@ -151,6 +152,55 @@ def requests():
         pagination=pagination,
         status=status,
     )
+
+
+@bp.get("/reminders")
+@admin_required
+def reminders():
+    active = (
+        BloodRequest.query.filter(BloodRequest.status.in_(["open", "matched"]))
+        .order_by(BloodRequest.needed_by.asc())
+        .all()
+    )
+    return render_template(
+        "admin/reminders.html",
+        requests=active,
+        messaging_configured=is_configured(),
+        channels=CHANNELS,
+    )
+
+
+@bp.post("/reminders/<int:request_id>/send")
+@admin_required
+def send_reminder(request_id):
+    blood_request = db.get_or_404(BloodRequest, request_id)
+    channel = (request.form.get("channel") or "sms").strip().lower()
+    if channel not in CHANNELS:
+        flash("Choose SMS or WhatsApp.", "warning")
+        return redirect(url_for("admin.reminders"))
+    if not blood_request.is_active_request:
+        flash("Only active requests can be reminded.", "warning")
+        return redirect(url_for("admin.reminders"))
+
+    result = broadcast_reminder(blood_request, channel)
+    log_action(
+        current_user.id,
+        "send_ai_reminder",
+        f"request:{request_id}",
+        f"{channel}:{result['delivered']}/{result['attempted']}",
+    )
+    if result["preview"]:
+        flash(
+            f"Preview mode: {result['delivered']} {channel.upper()} reminders "
+            "ready (add Twilio credentials to deliver them).",
+            "info",
+        )
+    else:
+        flash(
+            f"Sent {result['delivered']} of {result['attempted']} {channel.upper()} reminders.",
+            "success",
+        )
+    return redirect(url_for("admin.reminders"))
 
 
 @bp.post("/requests/<int:request_id>/remove")

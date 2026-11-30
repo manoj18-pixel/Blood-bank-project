@@ -77,6 +77,19 @@ class Config:
 
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@bloodlink.local")
 
+    # AI assistant (optional). Without a key the built-in answer engine is used.
+    AI_PROVIDER = os.environ.get("AI_PROVIDER", "gemini")
+    AI_API_KEY = os.environ.get("AI_API_KEY") or None
+    AI_MODEL = os.environ.get("AI_MODEL") or None
+
+    # SMS / WhatsApp reminders (optional). Without keys the admin preview mode
+    # shows what would be sent instead of making paid API calls.
+    TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID") or None
+    TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN") or None
+    TWILIO_FROM_NUMBER = os.environ.get("TWILIO_FROM_NUMBER") or None
+    TWILIO_WHATSAPP_NUMBER = os.environ.get("TWILIO_WHATSAPP_NUMBER") or None
+    REMINDER_BATCH_LIMIT = int(os.environ.get("REMINDER_BATCH_LIMIT", "20"))
+
 
 class DevelopmentConfig(Config):
     DEBUG = True

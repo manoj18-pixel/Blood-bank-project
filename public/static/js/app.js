@@ -1,5 +1,82 @@
 /* BloodLink progressive enhancements */
+
+function initAiChat() {
+  var widget = document.querySelector("[data-ai-chat]");
+  if (!widget) return;
+
+  var panel = widget.querySelector("[data-ai-panel]");
+  var log = widget.querySelector("[data-ai-log]");
+  var form = widget.querySelector("[data-ai-form]");
+  var input = widget.querySelector("[data-ai-input]");
+  var mode = widget.querySelector("[data-ai-mode]");
+  var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+  var busy = false;
+
+  function append(text, who) {
+    var bubble = document.createElement("div");
+    bubble.className = "ai-msg ai-msg-" + who;
+    bubble.textContent = text;
+    log.appendChild(bubble);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  widget.querySelectorAll("[data-ai-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var open = panel.hasAttribute("hidden");
+      if (open) {
+        panel.removeAttribute("hidden");
+        input.focus();
+      } else {
+        panel.setAttribute("hidden", "");
+      }
+      widget.querySelectorAll("[data-ai-toggle]").forEach(function (b) {
+        b.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    });
+  });
+
+  widget.querySelectorAll("[data-ai-prompt]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      input.value = chip.getAttribute("data-ai-prompt");
+      form.requestSubmit();
+    });
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var message = input.value.trim();
+    if (!message || busy) return;
+
+    append(message, "user");
+    input.value = "";
+    busy = true;
+    mode.textContent = "Thinking…";
+
+    fetch("/ai/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": tokenMeta ? tokenMeta.content : ""
+      },
+      body: JSON.stringify({ message: message })
+    })
+      .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+      .then(function (result) {
+        if (!result.ok || !result.data.answer) {
+          append(result.data.error || "Sorry, please try again.", "bot");
+        } else {
+          append(result.data.answer, "bot");
+          mode.textContent = result.data.mode === "ai" ? "AI assistant online" : "Offline helper online";
+        }
+      })
+      .catch(function () { append("Connection error. Please try again.", "bot"); })
+      .finally(function () { busy = false; mode.textContent = "Ready to help"; });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+  initAiChat();
+
   // Mobile navigation
   var toggle = document.querySelector("[data-nav-toggle]");
   var nav = document.getElementById("primary-nav");

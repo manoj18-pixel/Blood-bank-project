@@ -1,0 +1,31 @@
+<div class="ai-chat" data-ai-chat>
+  <button class="ai-chat-launch" type="button" data-ai-toggle aria-expanded="false" aria-controls="ai-chat-panel">
+    <span class="ai-chat-icon" aria-hidden="true">✚</span>
+    <span>Ask BloodLink AI</span>
+  </button>
+
+  <section class="ai-chat-panel" id="ai-chat-panel" data-ai-panel aria-label="BloodLink AI assistant" hidden>
+    <header class="ai-chat-head">
+      <div>
+        <strong>BloodLink Assistant</strong>
+        <span class="muted small" data-ai-mode>Ready to help</span>
+      </div>
+      <button class="ai-chat-close" type="button" data-ai-toggle aria-label="Close assistant">&times;</button>
+    </header>
+
+    <div class="ai-chat-log" data-ai-log aria-live="polite">
+      <div class="ai-msg ai-msg-bot">Hi! I can help you donate, request blood, check eligibility or explain privacy. What do you need?</div>
+    </div>
+
+    <div class="ai-chat-chips" data-ai-chips>
+      <button type="button" data-ai-prompt="How do I donate blood?">How do I donate?</button>
+      <button type="button" data-ai-prompt="I need blood urgently">I need blood</button>
+      <button type="button" data-ai-prompt="Who can donate?">Who can donate?</button>
+    </div>
+
+    <form class="ai-chat-form" data-ai-form>
+      <input type="text" name="message" data-ai-input maxlength="500" autocomplete="off" placeholder="Type your question…" aria-label="Message">
+      <button class="btn btn-primary btn-sm" type="submit">Send</button>
+    </form>
+  </section>
+</div>

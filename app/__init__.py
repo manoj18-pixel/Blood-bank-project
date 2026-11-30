@@ -46,6 +46,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     # ---------------------------------------------------------- blueprints
     from app.blueprints.admin import bp as admin_bp
+    from app.blueprints.ai import bp as ai_bp
     from app.blueprints.auth import bp as auth_bp
     from app.blueprints.donors import bp as donors_bp
     from app.blueprints.main import bp as main_bp
@@ -55,6 +56,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.blueprints.requests import bp as requests_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(ai_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(donors_bp, url_prefix="/donors")
     app.register_blueprint(requests_bp, url_prefix="/requests")
