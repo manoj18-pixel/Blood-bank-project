@@ -17,7 +17,7 @@ Blood is **never bought or sold** on BloodLink. There are no payments, no middle
 - 90-day donation cooldown with eligibility dates and automatic unavailability after donation.
 - In-app notification inbox with unread counts.
 - Admin console for users, requests, verification, suspension and audit logging.
-- **AI assistant chat widget** with an offline answer engine and optional Gemini/OpenAI support.
+- **AI assistant chat widget** with Tamil voice output, Tamil speech input, an offline answer engine and optional Gemini/OpenAI support.
 - **AI SMS / WhatsApp reminders** for compatible donors (preview mode without Twilio keys).
 - Responsive vanilla CSS design system, accessible markup and CSRF protection.
 - Automated pytest suite (142 tests) covering auth, matching, eligibility, requests, offers, privacy, notifications, admin, profile, security, admin bootstrap, AI assistant, messaging and deployment config.
@@ -103,6 +103,11 @@ built-in answer engine; no key or payment is needed. For live answers set:
 
 The assistant never receives or returns phone numbers, emails, addresses or
 patient names. If the provider is unavailable it falls back to the local answers.
+
+Use the **🔊 button** to hear replies in Tamil and the **🎤 button** to speak a
+question in Tamil. Both use the browser's built-in Web Speech API — free and
+keyless. A Tamil voice must be installed on the device/browser for natural
+speech; otherwise the browser uses its default voice.
 
 Admins can open **Admin → AI reminders** to notify compatible, available donors
 by SMS or WhatsApp. Without Twilio credentials it runs in **preview mode**: the

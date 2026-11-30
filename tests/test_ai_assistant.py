@@ -16,6 +16,8 @@ def test_chat_widget_is_available_on_public_pages(client):
 
     assert response.status_code == 200
     assert b"data-ai-chat" in response.data
+    assert b"data-ai-voice" in response.data
+    assert b"data-ai-mic" in response.data
     assert b'name="csrf-token"' in response.data
 
 

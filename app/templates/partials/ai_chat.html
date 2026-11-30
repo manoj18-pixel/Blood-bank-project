@@ -14,7 +14,12 @@
           <span data-ai-mode>Ready to help</span>
         </span>
       </div>
-      <button class="ai-chat-close" type="button" data-ai-toggle aria-label="Close assistant">&times;</button>
+      <div class="ai-chat-actions">
+        <button class="ai-voice-btn" type="button" data-ai-voice aria-pressed="false" aria-label="Toggle Tamil voice" title="Tamil voice on/off">
+          <span aria-hidden="true">🔊</span>
+        </button>
+        <button class="ai-chat-close" type="button" data-ai-toggle aria-label="Close assistant">&times;</button>
+      </div>
     </header>
 
     <div class="ai-chat-log" data-ai-log aria-live="polite">
@@ -28,7 +33,8 @@
     </div>
 
     <form class="ai-chat-form" data-ai-form>
-      <input type="text" name="message" data-ai-input maxlength="500" autocomplete="off" placeholder="Type your question…" aria-label="Message">
+      <button class="ai-mic-btn" type="button" data-ai-mic aria-label="Speak your question in Tamil" title="Speak in Tamil">🎤</button>
+      <input type="text" name="message" data-ai-input maxlength="500" autocomplete="off" placeholder="Type or speak in Tamil…" aria-label="Message">
       <button class="btn btn-primary btn-sm" type="submit">Send</button>
     </form>
   </section>

@@ -10,7 +10,72 @@ function initAiChat() {
   var input = widget.querySelector("[data-ai-input]");
   var mode = widget.querySelector("[data-ai-mode]");
   var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+  var voiceButton = widget.querySelector("[data-ai-voice]");
+  var micButton = widget.querySelector("[data-ai-mic]");
   var busy = false;
+  var voiceOn = false;
+  var recognition = null;
+
+  function tamilVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    return voices.filter(function (voice) {
+      return (voice.lang || "").toLowerCase().indexOf("ta") === 0;
+    })[0] || null;
+  }
+
+  function speak(text) {
+    if (!voiceOn || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var utterance = new SpeechSynthesisUtterance(String(text).replace(/[✦*]/g, " ").trim());
+    utterance.lang = "ta-IN";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+    var chosen = tamilVoice();
+    if (chosen) utterance.voice = chosen;
+    utterance.onstart = function () { voiceButton.classList.add("speaking"); };
+    utterance.onend = function () { voiceButton.classList.remove("speaking"); };
+    utterance.onerror = function () { voiceButton.classList.remove("speaking"); };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  if (voiceButton) {
+    voiceButton.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      voiceButton.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      voiceButton.classList.toggle("active", voiceOn);
+      if (!voiceOn) {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        if (voiceButton) voiceButton.classList.remove("speaking");
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.resume();
+      }
+    });
+  }
+
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micButton && SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "ta-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = function (event) {
+      input.value = event.results[0][0].transcript;
+      form.requestSubmit();
+    };
+    recognition.onerror = function () {
+      micButton.classList.remove("listening");
+      mode.textContent = "Mic unavailable";
+    };
+    recognition.onend = function () { micButton.classList.remove("listening"); };
+    micButton.addEventListener("click", function () {
+      micButton.classList.add("listening");
+      try { recognition.start(); }
+      catch (error) { micButton.classList.remove("listening"); }
+    });
+  } else if (micButton) {
+    micButton.hidden = true;
+  }
 
   function append(text, who) {
     var bubble = document.createElement("div");
@@ -28,6 +93,8 @@ function initAiChat() {
         input.focus();
       } else {
         panel.setAttribute("hidden", "");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        if (voiceButton) voiceButton.classList.remove("speaking");
       }
       widget.querySelectorAll("[data-ai-toggle]").forEach(function (b) {
         b.setAttribute("aria-expanded", open ? "true" : "false");
@@ -79,6 +146,7 @@ function initAiChat() {
         } else {
           append(result.data.answer, "bot");
           mode.textContent = result.data.mode === "ai" ? "AI assistant online" : "Offline helper online";
+          speak(result.data.answer);
         }
       })
       .catch(function () {
