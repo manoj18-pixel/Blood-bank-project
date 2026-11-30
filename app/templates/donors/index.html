@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/donors.html" import donor_photo %}
 
 {% block title %}Find donors{% endblock %}
 
@@ -11,6 +12,15 @@
       <p class="muted mb-0">Search by the blood group needed. We only show donors whose group is compatible with the patient.</p>
     </div>
     <a class="btn btn-primary btn-sm" href="{{ url_for('requests.new') }}">Post a request</a>
+  </div>
+
+  <div class="donor-banner">
+    <span class="donor-banner-icon" aria-hidden="true">🩸</span>
+    <div>
+      <strong>Community-powered matching</strong>
+      <span>Verified donors, private contact, zero payments — connect only after a donor accepts.</span>
+    </div>
+    <span class="donor-banner-glow" aria-hidden="true"></span>
   </div>
 
   <form class="filter-bar" method="get" data-auto-submit>
@@ -63,7 +73,10 @@
       {% for row in rows %}
         {% set donor = row.donor %}
         <div class="donor-card">
-          <span class="avatar">{{ donor.initials }}</span>
+          <div class="donor-photo-frame">
+            {{ donor_photo(donor) }}
+            <span class="donor-photo-status {{ 'is-available' if row.eligible else 'is-resting' }}" aria-hidden="true"></span>
+          </div>
           <div class="donor-main">
             <div class="donor-top">
               <div>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Illustrated donor portrait">
+  <defs>
+    <clipPath id="frame"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f5e9"/><stop offset="1" stop-color="#a5d6a7"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <circle cx="76" cy="20" r="17" fill="#fff" opacity=".2"/>
+    <path d="M6 96c3-21 18-31 42-31s39 10 42 31z" fill="#2e7d32"/>
+    <path d="M39 63h18v13a9 9 0 0 1-18 0z" fill="#d9a07a"/>
+    <ellipse cx="48" cy="45" rx="21" ry="24" fill="#edbb94"/>
+    <circle cx="27" cy="47" r="4" fill="#edbb94"/><circle cx="69" cy="47" r="4" fill="#edbb94"/>
+    <path d="M26 42c-1-18 9-27 22-27s23 9 22 27c-3-10-8-14-13-15-6 4-16 5-22 1-3 3-7 7-9 14z" fill="#5d4037"/>
+    <path d="M35 39q5-3 10 0M51 39q5-3 10 0" stroke="#5d4037" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="45" r="2.3" fill="#3e2723"/><circle cx="56" cy="45" r="2.3" fill="#3e2723"/>
+    <circle cx="40.7" cy="44.3" r=".7" fill="#fff"/><circle cx="56.7" cy="44.3" r=".7" fill="#fff"/>
+    <path d="M36 53q12 12 24 0c-2 10-22 12-24 0z" fill="#5d4037" opacity=".55"/>
+    <path d="M41 55q7 5 14 0" stroke="#8d4b3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

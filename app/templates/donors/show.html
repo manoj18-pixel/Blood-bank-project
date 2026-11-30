@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/donors.html" import donor_photo %}
 
 {% block title %}{{ donor.full_name }}{% endblock %}
 
@@ -18,8 +19,11 @@
       <div class="card card-accent">
         <div class="card-body">
           <div class="flex-between">
-            <div style="display:flex;gap:1rem;align-items:center">
-              <span class="avatar avatar-lg">{{ donor.initials }}</span>
+            <div class="donor-profile-head">
+              <div class="donor-photo-frame donor-photo-frame-lg">
+                {{ donor_photo(donor) }}
+                <span class="donor-photo-status {{ 'is-available' if eligible else 'is-resting' }}" aria-hidden="true"></span>
+              </div>
               <div>
                 <h2 class="mb-0">{{ donor.full_name }}</h2>
                 <p class="muted mb-0">{{ donor.donation_count }} donation{{ 's' if donor.donation_count != 1 }} through BloodLink</p>

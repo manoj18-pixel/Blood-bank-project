@@ -3,13 +3,24 @@
    ============================================================ */
 
 :root {
+  --red-900: #62000e;
   --red-800: #7f0000;
-  --red-700: #8e0000;
-  --red-600: #b71c1c;
-  --red-500: #c62828;
+  --red-700: #9b1414;
+  --red-600: #bd1f1f;
+  --red-500: #d32f2f;
+  --red-400: #e53935;
   --red-200: #ef9a9a;
   --red-100: #ffebee;
   --red-50: #fff5f5;
+
+  --coral-500: #ff6b6b;
+  --coral-100: #ffe8e6;
+  --teal-500: #0f9b8e;
+  --teal-100: #e0f7f4;
+  --plum-500: #7b2cbf;
+  --plum-100: #f3e8ff;
+  --gold-500: #f59e0b;
+  --gold-100: #fff4d6;
 
   --slate-900: #111827;
   --slate-800: #1f2937;
@@ -34,6 +45,9 @@
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
   --shadow-md: 0 12px 32px rgba(17, 24, 39, 0.09);
   --shadow-red: 0 14px 34px rgba(198, 40, 40, 0.18);
+  --shadow-glow: 0 12px 28px rgba(211, 47, 47, 0.22);
+  --gradient-brand: linear-gradient(135deg, #e53935 0%, #bd1f1f 48%, #7f0000 100%);
+  --gradient-warm: linear-gradient(120deg, #fff5f5 0%, #ffe6e4 48%, #eef7ff 100%);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif;
 }
 
@@ -51,7 +65,10 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--slate-800);
-  background: var(--slate-50);
+  background:
+    radial-gradient(1100px 520px at 100% -10%, rgba(255, 107, 107, 0.09), transparent 60%),
+    radial-gradient(900px 500px at -10% 100%, rgba(15, 155, 142, 0.07), transparent 60%),
+    var(--slate-50);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -230,9 +247,9 @@ button { font-family: inherit; }
 .btn:hover { text-decoration: none; transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 .btn-primary {
-  background: linear-gradient(135deg, var(--red-500), var(--red-700));
+  background: var(--gradient-brand);
   color: #fff;
-  box-shadow: var(--shadow-red);
+  box-shadow: var(--shadow-glow);
 }
 .btn-primary:hover { box-shadow: 0 18px 38px rgba(198, 40, 40, 0.26); }
 .btn-outline {
@@ -295,11 +312,12 @@ button { font-family: inherit; }
   min-width: 46px;
   padding: 0.28rem 0.55rem;
   border-radius: 9px;
-  background: var(--red-600);
+  background: var(--gradient-brand);
   color: #fff;
   font-weight: 800;
   font-size: 0.86rem;
   letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(189, 31, 31, 0.18);
 }
 .blood-pill-lg { font-size: 1.3rem; min-width: 64px; padding: 0.5rem 0.75rem; border-radius: 12px; }
 
@@ -376,9 +394,9 @@ button { font-family: inherit; }
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(900px 420px at 88% 12%, rgba(198, 40, 40, 0.13), transparent 62%),
-    radial-gradient(700px 420px at 8% 110%, rgba(239, 154, 154, 0.22), transparent 60%),
-    linear-gradient(180deg, #fff 0%, var(--red-50) 100%);
+    radial-gradient(900px 420px at 88% 12%, rgba(255, 107, 107, 0.16), transparent 62%),
+    radial-gradient(700px 420px at 8% 110%, rgba(15, 155, 142, 0.12), transparent 60%),
+    var(--gradient-warm);
   border-bottom: 1px solid var(--slate-200);
 }
 .hero-grid {
@@ -551,6 +569,46 @@ select.input { appearance: auto; }
 .auth-meta { text-align: center; margin-top: 1rem; color: var(--slate-500); font-size: 0.88rem; }
 .auth-card .btn { margin-top: 0.3rem; }
 
+/* --------------------------------------------------------- donor directory */
+.donor-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.2rem;
+  border-radius: var(--radius);
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+}
+.donor-banner-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 1.3rem;
+}
+.donor-banner strong { display: block; font-size: 1.02rem; }
+.donor-banner span:not(.donor-banner-icon):not(.donor-banner-glow) {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+.donor-banner-glow {
+  position: absolute;
+  right: -30px;
+  top: -60px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 70%);
+  pointer-events: none;
+}
+
 /* ------------------------------------------------------------------ filters */
 .filter-bar {
   background: #fff;
@@ -582,16 +640,28 @@ select.input { appearance: auto; }
 /* ---------------------------------------------------------------- donor */
 .donor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .donor-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   gap: 0.9rem;
   padding: 1.1rem;
-  background: #fff;
+  background: linear-gradient(180deg, #fff 0%, #fffafa 100%);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
-.donor-card:hover { border-color: var(--red-200); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.donor-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--gradient-brand);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.donor-card:hover { border-color: var(--red-200); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.donor-card:hover::before { opacity: 1; }
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -606,6 +676,52 @@ select.input { appearance: auto; }
 }
 .avatar-sm { width: 28px; height: 28px; font-size: 0.7rem; }
 .avatar-lg { width: 78px; height: 78px; font-size: 1.5rem; }
+
+/* illustrated donor portraits */
+.donor-photo-frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--coral-500), var(--red-500) 55%, var(--plum-500));
+  box-shadow: 0 5px 14px rgba(189, 31, 31, 0.16);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.donor-photo-frame-lg { width: 96px; height: 96px; padding: 4px; }
+.donor-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--red-50);
+}
+.donor-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.donor-card:hover .donor-photo-frame,
+.donor-photo-frame:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(189, 31, 31, 0.24); }
+.donor-card:hover .donor-photo img { transform: scale(1.07); }
+.donor-photo-status {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.2);
+}
+.donor-photo-frame-lg .donor-photo-status { width: 18px; height: 18px; border-width: 3px; right: 2px; bottom: 3px; }
+.donor-photo-status.is-available { background: #2e7d32; }
+.donor-photo-status.is-resting { background: var(--gold-500); }
+.donor-profile-head { display: flex; gap: 1.1rem; align-items: center; }
+
 .donor-main { min-width: 0; flex: 1; }
 .donor-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
 .donor-name { font-weight: 800; color: var(--slate-900); font-size: 1rem; }

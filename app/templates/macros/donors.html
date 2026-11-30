@@ -1,0 +1,6 @@
+{% macro donor_photo(donor, extra_class='') -%}
+  {% set photo_number = (donor.id % 6) + 1 %}
+  <span class="donor-photo {{ extra_class }}" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/donors/donor-' ~ photo_number ~ '.svg') }}" alt="" decoding="async">
+  </span>
+{%- endmacro %}
