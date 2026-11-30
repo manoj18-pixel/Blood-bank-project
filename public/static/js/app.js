@@ -52,6 +52,16 @@ function initAiChat() {
     busy = true;
     mode.textContent = "Thinking…";
 
+    var thinking = document.createElement("div");
+    thinking.className = "ai-thinking";
+    thinking.setAttribute("data-ai-thinking", "");
+    thinking.setAttribute("aria-label", "Assistant is thinking");
+    for (var i = 0; i < 3; i += 1) {
+      thinking.appendChild(document.createElement("span"));
+    }
+    log.appendChild(thinking);
+    log.scrollTop = log.scrollHeight;
+
     fetch("/ai/chat", {
       method: "POST",
       headers: {
@@ -62,6 +72,7 @@ function initAiChat() {
     })
       .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
       .then(function (result) {
+        if (thinking.parentNode) thinking.remove();
         if (!result.ok || !result.data.answer) {
           append(result.data.error || "Sorry, please try again.", "bot");
         } else {
@@ -69,7 +80,10 @@ function initAiChat() {
           mode.textContent = result.data.mode === "ai" ? "AI assistant online" : "Offline helper online";
         }
       })
-      .catch(function () { append("Connection error. Please try again.", "bot"); })
+      .catch(function () {
+        if (thinking.parentNode) thinking.remove();
+        append("Connection error. Please try again.", "bot");
+      })
       .finally(function () { busy = false; mode.textContent = "Ready to help"; });
   });
 }

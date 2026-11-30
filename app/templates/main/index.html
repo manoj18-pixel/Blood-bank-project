@@ -45,6 +45,8 @@
       </form>
     </div>
 
+    {% include "partials/hero_art.html" %}
+
     <div class="stat-band" aria-label="Platform statistics">
       <div class="stat">
         <div class="stat-value">{{ stats.donors }}</div>
@@ -74,16 +76,25 @@
     </div>
     <div class="grid-3">
       <div class="card card-pad">
+        <span class="step-icon step-icon-red" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h4"/><path d="M10 12h6M10 16h6"/></svg>
+        </span>
         <span class="badge badge-red">Step 1</span>
         <h3 class="mt-2">Post the need</h3>
         <p class="muted small mb-0">Share the patient's blood group, hospital, city and how soon it is needed. Your phone number stays tucked away.</p>
       </div>
       <div class="card card-pad">
+        <span class="step-icon step-icon-amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.4 10.8 15.6 7.2M8.4 13.2l7.2 3.6"/></svg>
+        </span>
         <span class="badge badge-amber">Step 2</span>
         <h3 class="mt-2">Get matched</h3>
         <p class="muted small mb-0">We rank compatible, available and nearby donors. Donors can offer to help directly on the request.</p>
       </div>
       <div class="card card-pad">
+        <span class="step-icon step-icon-green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>
+        </span>
         <span class="badge badge-green">Step 3</span>
         <h3 class="mt-2">Connect safely</h3>
         <p class="muted small mb-0">Accept one offer to reveal contact details to each other. After the donation, record it and start the cooldown.</p>
