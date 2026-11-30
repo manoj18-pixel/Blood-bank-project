@@ -6,15 +6,19 @@
 
   <section class="ai-chat-panel" id="ai-chat-panel" data-ai-panel aria-label="BloodLink AI assistant" hidden>
     <header class="ai-chat-head">
-      <div>
+      <span class="ai-orb" aria-hidden="true"><span class="ai-orb-core"></span></span>
+      <div class="ai-chat-head-text">
         <strong>BloodLink Assistant</strong>
-        <span class="muted small" data-ai-mode>Ready to help</span>
+        <span class="muted small">
+          <span class="ai-status-dot" aria-hidden="true"></span>
+          <span data-ai-mode>Ready to help</span>
+        </span>
       </div>
       <button class="ai-chat-close" type="button" data-ai-toggle aria-label="Close assistant">&times;</button>
     </header>
 
     <div class="ai-chat-log" data-ai-log aria-live="polite">
-      <div class="ai-msg ai-msg-bot">Hi! I can help you donate, request blood, check eligibility or explain privacy. What do you need?</div>
+      <div class="ai-msg ai-msg-bot"><span class="ai-msg-spark" aria-hidden="true">✦</span> Hi! I can help you donate, request blood, check eligibility or explain privacy. What do you need?</div>
     </div>
 
     <div class="ai-chat-chips" data-ai-chips>

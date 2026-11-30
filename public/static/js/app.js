@@ -51,6 +51,7 @@ function initAiChat() {
     input.value = "";
     busy = true;
     mode.textContent = "Thinking…";
+    mode.classList.add("is-thinking");
 
     var thinking = document.createElement("div");
     thinking.className = "ai-thinking";
@@ -84,7 +85,11 @@ function initAiChat() {
         if (thinking.parentNode) thinking.remove();
         append("Connection error. Please try again.", "bot");
       })
-      .finally(function () { busy = false; mode.textContent = "Ready to help"; });
+      .finally(function () {
+        busy = false;
+        mode.classList.remove("is-thinking");
+        mode.textContent = "Ready to help";
+      });
   });
 }
 
