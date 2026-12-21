@@ -50,4 +50,20 @@ def test_guide_is_linked_from_nav_and_hero(app, client, make_user, login_as):
     page = auth_client.get("/")
 
     assert b'href="/guide"' in page.data
-    assert b"Watch the guide" in page.data
+    assert b"Play guide video" in page.data
+
+
+def test_guide_has_video_style_play_overlay(client):
+    page = client.get("/guide").data
+    script = client.get("/static/js/guide.js").data
+
+    for marker in (
+        b'id="guideOverlay"',
+        b'id="guideVideoPlay"',
+        b'id="guideRestart"',
+        b'id="guideTime"',
+        b"Play the BloodLink walkthrough",
+    ):
+        assert marker in page
+    assert b"startVideo" in script
+    assert b"guideVideoPlay" in script

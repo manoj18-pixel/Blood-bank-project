@@ -68,7 +68,7 @@
     <div>
       <span class="eyebrow">Guided walkthrough</span>
       <h1>How BloodLink works</h1>
-      <p class="muted mb-0">A short visual guide from sign-in to meeting a donor. Press play, use the arrow keys, or jump to any chapter.</p>
+      <p class="muted mb-0">A short visual guide from sign-in to meeting a donor. Press play to watch it like a video, use the arrow keys, or jump to any chapter.</p>
     </div>
     <a class="btn btn-outline btn-sm" href="{{ url_for('main.index') }}">Back to home</a>
   </div>
@@ -77,7 +77,10 @@
     <section class="guide-player" id="guidePlayer" role="region" aria-label="BloodLink animated walkthrough">
       <div class="guide-topbar">
         <span class="guide-badge"><span class="guide-dot" aria-hidden="true"></span> WALKTHROUGH</span>
-        <span class="guide-counter" id="guideCounter" aria-live="polite">1 / {{ scenes|length }}</span>
+        <span class="guide-top-right">
+          <span class="guide-time" id="guideTime">00:00 / 00:42</span>
+          <span class="guide-counter" id="guideCounter" aria-live="polite">1 / {{ scenes|length }}</span>
+        </span>
       </div>
 
       <div class="guide-stage">
@@ -175,14 +178,23 @@
       <div class="guide-controls">
         <div class="guide-buttons">
           <button class="btn btn-outline btn-sm" type="button" id="guidePrev" aria-label="Previous step">← Prev</button>
-          <button class="btn btn-primary btn-sm" type="button" id="guidePlay" aria-label="Pause walkthrough">Pause</button>
+          <button class="btn btn-primary btn-sm" type="button" id="guidePlay" aria-label="Play walkthrough">Play</button>
           <button class="btn btn-outline btn-sm" type="button" id="guideNext" aria-label="Next step">Next →</button>
+          <button class="btn btn-outline btn-sm" type="button" id="guideRestart" aria-label="Replay walkthrough">↺ Replay</button>
         </div>
         <div class="guide-dots" aria-label="Choose a step">
           {% for scene in scenes %}
             <button class="guide-dot-btn {{ 'is-active' if loop.first }}" type="button" data-goto="{{ loop.index0 }}" aria-label="Go to step {{ loop.index }}: {{ scene.label }}"></button>
           {% endfor %}
         </div>
+      </div>
+
+      <div class="guide-video-overlay" id="guideOverlay" aria-hidden="false">
+        <button class="guide-play-big" type="button" id="guideVideoPlay" aria-label="Play walkthrough video">
+          <span class="guide-play-triangle" aria-hidden="true">▶</span>
+        </button>
+        <strong class="guide-overlay-title">Play the BloodLink walkthrough</strong>
+        <span class="guide-overlay-meta">7 chapters · about 42 seconds · no download</span>
       </div>
     </section>
 
