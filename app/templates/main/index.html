@@ -14,6 +14,7 @@
         <div class="btn-row hero-cta">
           <a class="btn btn-primary" href="{{ url_for('requests.new') if current_user.is_authenticated else url_for('auth.register') }}">I need blood</a>
           <a class="btn btn-outline" href="{{ url_for('donors.index') if current_user.is_authenticated else url_for('auth.register') }}">I want to donate</a>
+          <a class="btn btn-ghost" href="{{ url_for('main.guide') }}">▶ Watch the guide</a>
         </div>
         <div class="trust-row">
           <span><span class="dot"></span> Phone numbers stay private</span>

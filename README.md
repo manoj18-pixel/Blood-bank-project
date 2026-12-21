@@ -22,8 +22,9 @@ Blood is **never bought or sold** on BloodLink. There are no payments, no middle
 - Admin console for users, requests, verification, suspension and audit logging.
 - **AI assistant chat widget** with Tamil voice output, Tamil speech input, an offline answer engine and optional Gemini/OpenAI support.
 - **AI SMS / WhatsApp reminders** for compatible donors (preview mode without Twilio keys).
+- **Animated `/guide` walkthrough** covering the full post-login flow: sign-in, posting a request, finding donors, sending a direct request, contact reveal after acceptance, offers and profile setup. It supports autoplay, pause/play, chapter jumps, arrow keys and reduced-motion preferences.
 - Responsive vanilla CSS design system, accessible markup and CSRF protection.
-- Automated pytest suite (162 tests) covering auth, matching, eligibility, requests, offers, direct donor requests, privacy, notifications, admin, profile, hospital photos, security, admin bootstrap, AI assistant, messaging and deployment config.
+- Automated pytest suite (167 tests) covering auth, matching, eligibility, requests, offers, direct donor requests, privacy, notifications, admin, profile, hospital photos, security, admin bootstrap, AI assistant, messaging, guide and deployment config.
 
 ---
 
@@ -155,7 +156,7 @@ python -m pytest --cov=app --cov-report=term-missing
 
 The suite uses an in-memory SQLite database, so it never touches `instance/bloodlink.db`. CSRF and rate limiting are disabled **only** in the testing configuration.
 
-Latest local result: **162 passed**, 90% total coverage.
+Latest local result: **167 passed**.
 
 ### What is covered
 
@@ -174,6 +175,7 @@ Latest local result: **162 passed**, 90% total coverage.
 | `tests/test_security.py` | Headers, cookie flags, masking, role-injection resistance |
 | `tests/test_ai_assistant.py` | Chat endpoint, local answers, provider fallback, privacy |
 | `tests/test_messaging.py` | SMS/WhatsApp preview, donor selection, admin access, audit log |
+| `tests/test_guide.py` | Public guide route, seven chapters, controls and navigation links |
 
 ---
 

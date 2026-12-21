@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% set signed_in = current_user.is_authenticated %}
+{% set scenes = [
+  {
+    "label": "Sign in",
+    "title": "Start from your dashboard",
+    "text": "Sign in and land on a dashboard that shows your active requests, new offers and unread alerts in one place.",
+    "bullets": ["Toggle ‘Available to donate’ any time.", "Everything you need is in the top navigation."],
+    "cta": "Open dashboard" if signed_in else "Sign in to start",
+    "url": url_for('main.dashboard') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Post a request",
+    "title": "Need blood? Post one clear request",
+    "text": "Add the patient, blood group, units, hospital and the time you need it by. A confirmation SMS goes to your registered mobile number.",
+    "bullets": ["Compatible donors are found automatically.", "Your private contact number is never published."],
+    "cta": "Post a request" if signed_in else "Sign in to post",
+    "url": url_for('requests.new') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Find donors",
+    "title": "Search donors near you",
+    "text": "Filter by blood group and city. BloodLink only shows donors whose group is compatible, with their distance and availability.",
+    "bullets": ["Phone numbers stay masked at this stage.", "Cooldown and unavailable donors are flagged."],
+    "cta": "Find donors" if signed_in else "Sign in to search",
+    "url": url_for('donors.index') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Ask directly",
+    "title": "Send a direct donor request",
+    "text": "Open a donor profile, choose the blood group needed, add the hospital and a short message, then send the request.",
+    "bullets": ["The donor gets an in-app alert and SMS.", "They can reply ‘I Will Help’ or decline."],
+    "cta": "Browse donor profiles" if signed_in else "Sign in to browse",
+    "url": url_for('donors.index') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Contact shared",
+    "title": "Phone appears only after they accept",
+    "text": "When the donor replies ‘I Will Help’, their full number appears in your Donor requests inbox and is sent to you by SMS.",
+    "bullets": ["No number is revealed before acceptance.", "Call only to arrange the hospital donation."],
+    "cta": "Open donor requests" if signed_in else "Sign in to continue",
+    "url": url_for('donor_requests.index') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Offers",
+    "title": "Prefer offers? Accept one to connect",
+    "text": "Donors can also offer help on a blood request. Accept the right offer and the two of you can see each other's contact details.",
+    "bullets": ["Offers show city and a masked number first.", "Declined offers never reveal contact."],
+    "cta": "View requests" if signed_in else "Sign in to view",
+    "url": url_for('requests.index') if signed_in else url_for('auth.login')
+  },
+  {
+    "label": "Stay ready",
+    "title": "Keep your profile trustworthy",
+    "text": "Update your phone, availability and hospital photos from My profile. After a recorded donation, a 90-day cooldown starts automatically.",
+    "bullets": ["Hospital photos appear on your donor profile.", "Alerts arrive in the notification inbox."],
+    "cta": "Open my profile" if signed_in else "Join the community",
+    "url": url_for('profile.index') if signed_in else url_for('auth.register')
+  }
+] %}
+
+{% block title %}How it works{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Guided walkthrough</span>
+      <h1>How BloodLink works</h1>
+      <p class="muted mb-0">A short visual guide from sign-in to meeting a donor. Press play, use the arrow keys, or jump to any chapter.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('main.index') }}">Back to home</a>
+  </div>
+
+  <div class="guide-layout">
+    <section class="guide-player" id="guidePlayer" role="region" aria-label="BloodLink animated walkthrough">
+      <div class="guide-topbar">
+        <span class="guide-badge"><span class="guide-dot" aria-hidden="true"></span> WALKTHROUGH</span>
+        <span class="guide-counter" id="guideCounter" aria-live="polite">1 / {{ scenes|length }}</span>
+      </div>
+
+      <div class="guide-stage">
+        {% for scene in scenes %}
+          <article class="guide-scene {{ 'is-active' if loop.first }}" data-scene aria-hidden="{{ 'false' if loop.first else 'true' }}">
+            <div class="guide-visual" aria-hidden="true">
+              {% if loop.index == 1 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Dashboard</em></div>
+                  <div class="mock-body">
+                    <div class="mock-hello">Hi Ravi, good to see you.</div>
+                    <div class="mock-stats">
+                      <div><strong>2</strong><small>Active requests</small></div>
+                      <div><strong>1</strong><small>New offers</small></div>
+                      <div><strong>0</strong><small>Unread alerts</small></div>
+                    </div>
+                    <div class="mock-toggle">● Available to donate</div>
+                  </div>
+                </div>
+              {% elif loop.index == 2 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Need blood</em></div>
+                  <div class="mock-body">
+                    <div class="mock-field"><label>Blood group</label><b>A+</b></div>
+                    <div class="mock-field"><label>Hospital</label><b>Sassoon Hospital</b></div>
+                    <div class="mock-field"><label>Needed by</label><b>Today, 6 PM</b></div>
+                    <div class="mock-sms">✓ SMS sent to your registered mobile</div>
+                  </div>
+                </div>
+              {% elif loop.index == 3 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Find donors</em></div>
+                  <div class="mock-body">
+                    <div class="mock-search">A+ · Pune · Available</div>
+                    <div class="mock-donor"><span class="mock-avatar">SK</span><div><b>Sameer Khan</b><small>O+ · Nagpur</small></div><span class="mock-mask">92******71</span></div>
+                    <div class="mock-donor"><span class="mock-avatar">DM</span><div><b>Divya Menon</b><small>O- · Mumbai</small></div><span class="mock-mask">95******03</span></div>
+                  </div>
+                </div>
+              {% elif loop.index == 4 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Donor profile</em></div>
+                  <div class="mock-body">
+                    <div class="mock-donor"><span class="mock-avatar mock-avatar-lg">MK</span><div><b>Manoj k</b><small>O- · Pune · Available now</small></div></div>
+                    <div class="mock-field"><label>Hospital</label><b>Sassoon Hospital</b></div>
+                    <div class="mock-action">Send request to donor →</div>
+                    <div class="mock-sms">Donor gets an SMS + in-app alert</div>
+                  </div>
+                </div>
+              {% elif loop.index == 5 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Donor requests</em></div>
+                  <div class="mock-body">
+                    <div class="mock-status">ACCEPTED · I Will Help</div>
+                    <div class="mock-donor"><span class="mock-avatar">MK</span><div><b>Manoj k</b><small>O- · agreed to help</small></div></div>
+                    <div class="mock-phone">+91 62890 64040</div>
+                    <div class="mock-sms">Number shared by SMS + in-app alert</div>
+                  </div>
+                </div>
+              {% elif loop.index == 6 %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>Request detail</em></div>
+                  <div class="mock-body">
+                    <div class="mock-donor"><span class="mock-avatar">AS</span><div><b>Asha offered to help</b><small>Pune · 92******22</small></div></div>
+                    <div class="mock-action">Accept offer</div>
+                    <div class="mock-sms">Both sides see contact details after acceptance</div>
+                  </div>
+                </div>
+              {% else %}
+                <div class="mock-window">
+                  <div class="mock-bar"><span></span><span></span><span></span><em>My profile</em></div>
+                  <div class="mock-body">
+                    <div class="mock-field"><label>Phone</label><b>+91 94444 44444</b></div>
+                    <div class="mock-photos"><span>🏥</span><span>🏥</span><span>🩸</span><small>Hospital photos</small></div>
+                    <div class="mock-status">90-day cooldown after donation</div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="guide-copy">
+              <span class="eyebrow">Step {{ loop.index }} · {{ scene.label }}</span>
+              <h2>{{ scene.title }}</h2>
+              <p>{{ scene.text }}</p>
+              <ul class="guide-list">
+                {% for item in scene.bullets %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+              <a class="btn btn-primary btn-sm" href="{{ scene.url }}">{{ scene.cta }}</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="guide-progress" id="guideProgress" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+
+      <div class="guide-controls">
+        <div class="guide-buttons">
+          <button class="btn btn-outline btn-sm" type="button" id="guidePrev" aria-label="Previous step">← Prev</button>
+          <button class="btn btn-primary btn-sm" type="button" id="guidePlay" aria-label="Pause walkthrough">Pause</button>
+          <button class="btn btn-outline btn-sm" type="button" id="guideNext" aria-label="Next step">Next →</button>
+        </div>
+        <div class="guide-dots" aria-label="Choose a step">
+          {% for scene in scenes %}
+            <button class="guide-dot-btn {{ 'is-active' if loop.first }}" type="button" data-goto="{{ loop.index0 }}" aria-label="Go to step {{ loop.index }}: {{ scene.label }}"></button>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <aside class="guide-side">
+      <div class="card card-pad">
+        <h2 class="guide-side-title">Chapters</h2>
+        <ol class="guide-chapters">
+          {% for scene in scenes %}
+            <li><button type="button" data-goto="{{ loop.index0 }}" class="{{ 'is-active' if loop.first }}"><span>{{ '%02d'|format(loop.index) }}</span>{{ scene.label }}</button></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="callout callout-success">
+        <strong>No payments, ever.</strong> BloodLink is a free matching service. Never pay for blood — report anyone who asks for money.
+      </div>
+      <div class="privacy-note">
+        <span class="icon" aria-hidden="true">🔒</span>
+        <span>Contact details appear only after a donor accepts. In an emergency, call an ambulance or hospital immediately.</span>
+      </div>
+    </aside>
+  </div>
+
+  <section class="guide-end">
+    <div>
+      <h2>Ready to try it?</h2>
+      <p class="muted mb-0">Start with a request or open the donor directory. The walkthrough is always available at <code>/guide</code>.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="{{ url_for('requests.new') if signed_in else url_for('auth.register') }}">I need blood</a>
+      <a class="btn btn-outline" href="{{ url_for('donors.index') if signed_in else url_for('auth.register') }}">I want to donate</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/guide.js') }}" defer></script>
+{% endblock %}

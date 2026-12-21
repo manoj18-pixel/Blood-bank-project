@@ -26,6 +26,12 @@ def platform_stats() -> dict:
     }
 
 
+@bp.get("/guide")
+def guide():
+    """Animated, self-contained walkthrough of the post-login workflow."""
+    return render_template("main/guide.html")
+
+
 @bp.get("/")
 def index():
     stats = platform_stats()
