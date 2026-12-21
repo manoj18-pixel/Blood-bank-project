@@ -72,6 +72,59 @@ def reminder_text(blood_request, channel: str = "sms") -> str:
     )
 
 
+def _donor_request_link() -> str:
+    if has_request_context():
+        return url_for("donor_requests.index", _external=True)
+    base = current_app.config.get("SITE_URL", "").rstrip("/")
+    return f"{base}/donor-requests/"
+
+
+def request_created_text(blood_request) -> str:
+    """Confirmation sent to the requester's registered mobile number."""
+    return (
+        f"BloodLink: Your {blood_request.blood_group} request in "
+        f"{blood_request.city} is now live. We will message you when a donor "
+        f"offers help. Open {_link_for(blood_request.id)}. Reply STOP to opt out."
+    )
+
+
+def notify_request_created(blood_request, requester) -> dict:
+    """SMS a new request confirmation to the registered mobile number."""
+    return send_text(requester.phone, request_created_text(blood_request), "sms")
+
+
+def direct_request_text(donor_request) -> str:
+    """Tell the chosen donor that someone asked them directly for help."""
+    return (
+        f"BloodLink: {donor_request.requester.full_name} needs "
+        f"{donor_request.blood_group} at {donor_request.hospital_name}, "
+        f"{donor_request.city}. Open {_donor_request_link()} and reply "
+        "'I Will Help' if you can."
+    )
+
+
+def notify_direct_request(donor_request) -> dict:
+    return send_text(donor_request.donor.phone, direct_request_text(donor_request), "sms")
+
+
+def direct_request_accepted_text(donor_request) -> str:
+    """Share the donor's contact number with the requester after acceptance."""
+    donor = donor_request.donor
+    return (
+        f"BloodLink: {donor.full_name} ({donor.blood_group}) will help with your "
+        f"{donor_request.blood_group} request at {donor_request.hospital_name}. "
+        f"Donor contact: {donor.phone}. Open {_donor_request_link()}."
+    )
+
+
+def notify_direct_request_accepted(donor_request) -> dict:
+    return send_text(
+        donor_request.requester.phone,
+        direct_request_accepted_text(donor_request),
+        "sms",
+    )
+
+
 def send_text(to: str, body: str, channel: str = "sms") -> dict:
     """Send one message. Returns a status dictionary, never raises."""
     if channel not in CHANNELS:

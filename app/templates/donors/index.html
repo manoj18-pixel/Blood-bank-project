@@ -95,7 +95,11 @@
               {% if donor.email_verified %}<span class="badge badge-slate">Verified</span>{% endif %}
             </div>
             <div class="donor-foot">
-              <span>{{ donor.masked_phone }} · joined {{ donor.created_at|d("%b %Y") }}</span>
+              <span class="{{ 'phone-revealed' if donor.id in visible_phone_ids else '' }}">
+                {{ donor.phone if donor.id in visible_phone_ids else donor.masked_phone }}
+                {% if donor.id in visible_phone_ids %}<em> · contact shared</em>{% endif %}
+                · joined {{ donor.created_at|d("%b %Y") }}
+              </span>
               <a class="btn btn-outline btn-sm" href="{{ url_for('donors.show', donor_id=donor.id) }}">View profile</a>
             </div>
           </div>

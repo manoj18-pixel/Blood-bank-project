@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros/donors.html" import donor_photo %}
+{% from "macros/forms.html" import field %}
 
 {% block title %}{{ donor.full_name }}{% endblock %}
 
@@ -57,26 +58,81 @@
         </div>
       </div>
 
+      {% if not is_self %}
+        <div class="card card-accent">
+          <div class="card-head">
+            <h2>Ask {{ donor.full_name.split()[0] }} to donate</h2>
+            <span class="badge badge-red">Direct request</span>
+          </div>
+          <div class="card-body">
+            {% if already_requested %}
+              <div class="callout callout-warning mb-2">
+                <strong>Request already sent.</strong> Waiting for {{ donor.full_name.split()[0] }} to reply. We will alert you and send an SMS when they respond.
+              </div>
+              <p class="field-hint mb-0">Check <a href="{{ url_for('donor_requests.index') }}">Donor requests</a> for updates.</p>
+            {% else %}
+              <p class="muted small">Send a direct request to this donor. They can reply <strong>"I Will Help"</strong> and their contact number will be shared with you then.</p>
+              <form method="post" action="{{ url_for('donor_requests.send', donor_id=donor.id) }}" novalidate>
+                {{ request_form.hidden_tag() }}
+                <div class="form-grid">
+                  {{ field(request_form.blood_group) }}
+                  {{ field(request_form.hospital_name) }}
+                  {{ field(request_form.city) }}
+                  <div class="full">{{ field(request_form.message, "Optional. Mention when you need the blood.") }}</div>
+                </div>
+                <button class="btn btn-primary" type="submit">{{ request_form.submit.label.text }}</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
       <div class="card">
         <div class="card-head"><h2>Contact &amp; privacy</h2></div>
         <div class="card-body">
-          {% if is_self %}
+          {% if is_self or phone_visible %}
             <div class="contact-reveal">
-              <div class="label">Your registered number</div>
+              <div class="label">{{ "Your registered number" if is_self else "Donor contact (shared after they agreed to help)" }}</div>
               <div class="value">{{ donor.phone }}</div>
             </div>
-            <p class="field-hint">This is what a requester sees after you accept their offer. Update it from your profile.</p>
-            <a class="btn btn-outline btn-sm" href="{{ url_for('profile.index') }}">Edit profile</a>
+            {% if is_self %}
+              <p class="field-hint">This is what a requester sees after you accept their offer. Update it from your profile.</p>
+              <a class="btn btn-outline btn-sm" href="{{ url_for('profile.index') }}">Edit profile</a>
+            {% else %}
+              <p class="field-hint">Please call only to arrange the donation at the hospital. Never pay for blood.</p>
+            {% endif %}
           {% else %}
             <div class="contact-hidden">
               <strong>{{ donor.masked_phone }}</strong><br>
-              Full contact details are revealed only after this donor accepts an offer on your request.
+              The full number is revealed only after this donor replies "I Will Help" to your request.
             </div>
-            <p class="field-hint mt-2">BloodLink never publishes phone numbers. Post a request and let compatible donors come to you.</p>
-            <a class="btn btn-primary btn-sm" href="{{ url_for('requests.new') }}">Post a request</a>
+            <p class="field-hint mt-2">BloodLink never publishes phone numbers publicly. Send a direct request above or post a general request.</p>
+            <div class="btn-row">
+              <a class="btn btn-primary btn-sm" href="{{ url_for('donor_requests.index') }}">Donor requests</a>
+              <a class="btn btn-outline btn-sm" href="{{ url_for('requests.new') }}">Post a request</a>
+            </div>
           {% endif %}
         </div>
       </div>
+
+      {% if donor.hospital_photos %}
+        <div class="card">
+          <div class="card-head">
+            <h2>Hospital photos</h2>
+            <span class="muted small">Shared by {{ donor.full_name.split()[0] }}</span>
+          </div>
+          <div class="card-body">
+            <div class="photo-gallery">
+              {% for photo in donor.hospital_photos %}
+                <figure class="photo-tile">
+                  <img src="{{ url_for('profile.photo', photo_id=photo.id) }}" alt="{{ photo.caption or 'Hospital photo' }}">
+                  {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                </figure>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
     </div>
 
     <aside class="split-side stack">
@@ -103,7 +159,7 @@
 
       <div class="privacy-note">
         <span class="icon" aria-hidden="true">🔒</span>
-        <span>Phone numbers, email addresses and exact addresses are never shown on donor profiles.</span>
+        <span>Phone numbers, email addresses and exact addresses are never shown publicly. Contact is shared only after a donor agrees to help.</span>
       </div>
 
       <div class="callout">

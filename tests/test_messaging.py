@@ -5,7 +5,14 @@ from datetime import date, timedelta
 import pytest
 
 from app.models import AuditLog
-from app.services.messaging import broadcast_reminder, is_configured, reminder_text, send_text
+from app.services.messaging import (
+    broadcast_reminder,
+    is_configured,
+    notify_request_created,
+    reminder_text,
+    request_created_text,
+    send_text,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -146,3 +153,71 @@ def test_reminder_page_shows_active_requests(client, make_user, make_request, lo
     assert b"AI reminders" in response.data
     assert b"SMS" in response.data
     assert b"WhatsApp" in response.data
+
+
+def test_request_created_text_names_request_without_private_contact(app, make_user, make_request):
+    requester = make_user(
+        email="sms@example.com", phone="9444444444", blood_group="A+", is_donor=False
+    )
+    blood_request = make_request(requester, contact_phone="9333333333")
+
+    body = request_created_text(blood_request)
+
+    assert "A+" in body
+    assert "now live" in body
+    assert f"/requests/{blood_request.id}" in body
+    assert "9333333333" not in body
+    assert requester.phone not in body
+
+
+def test_notify_request_created_uses_registered_mobile(app, make_user, make_request, monkeypatch):
+    requester = make_user(
+        email="sms2@example.com", phone="9555555555", blood_group="A+", is_donor=False
+    )
+    blood_request = make_request(requester)
+    calls = []
+
+    def fake_send(to, body, channel="sms"):
+        calls.append((to, body, channel))
+        return {"status": "preview"}
+
+    monkeypatch.setattr("app.services.messaging.send_text", fake_send)
+
+    result = notify_request_created(blood_request, requester)
+
+    assert result["status"] == "preview"
+    assert calls[0][0] == requester.phone
+    assert calls[0][2] == "sms"
+
+
+def test_posting_request_triggers_sms_hook(client, make_user, login_as, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "app.blueprints.requests.notify_request_created",
+        lambda blood_request, requester: calls.append(requester.phone),
+    )
+    requester = make_user(
+        email="poster@example.com", phone="9666666666", blood_group="A+", is_donor=False
+    )
+    login_as(client, requester.email)
+    payload = {
+        "patient_name": "Anita Test",
+        "patient_age": 54,
+        "blood_group": "A+",
+        "units_needed": 2,
+        "hospital_name": "Sassoon Hospital",
+        "address": "Near station",
+        "city": "Pune",
+        "pincode": "411001",
+        "urgency": "critical",
+        "needed_by": "2030-01-01T10:00",
+        "contact_phone": "9111111111",
+        "notes": "Ward 4",
+        "accept_terms": "y",
+    }
+
+    response = client.post("/requests/new", data=payload)
+
+    assert response.status_code == 302
+    assert calls == [requester.phone]
+

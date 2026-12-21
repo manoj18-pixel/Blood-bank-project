@@ -61,6 +61,7 @@ class Config:
     WTF_CSRF_TIME_LIMIT = None
     WTF_CSRF_ENABLED = True
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+    MAX_PHOTO_BYTES = int(os.environ.get("MAX_PHOTO_BYTES", str(2 * 1024 * 1024)))
 
     # Rate limiting
     RATELIMIT_ENABLED = True

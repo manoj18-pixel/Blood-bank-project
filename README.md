@@ -13,14 +13,17 @@ Blood is **never bought or sold** on BloodLink. There are no payments, no middle
 - Donor search by blood group, city and availability, with masked phone numbers.
 - Blood requests with urgency, hospital, units and needed-by time.
 - Offer workflow: **offer → accept / decline / withdraw → fulfilled**.
-- Contact details revealed only between the request owner and the accepted donor.
+- Direct donor requests: ask a chosen compatible donor, who replies **"I Will Help"**.
+- SMS notification to the registered mobile when a request is posted, a direct request arrives, or its contact number is shared.
+- Hospital photo uploads on donor profiles (stored in the database, safe on Vercel).
+- Contact details revealed only after an accepted offer or an accepted direct request.
 - 90-day donation cooldown with eligibility dates and automatic unavailability after donation.
 - In-app notification inbox with unread counts.
 - Admin console for users, requests, verification, suspension and audit logging.
 - **AI assistant chat widget** with Tamil voice output, Tamil speech input, an offline answer engine and optional Gemini/OpenAI support.
 - **AI SMS / WhatsApp reminders** for compatible donors (preview mode without Twilio keys).
 - Responsive vanilla CSS design system, accessible markup and CSRF protection.
-- Automated pytest suite (142 tests) covering auth, matching, eligibility, requests, offers, privacy, notifications, admin, profile, security, admin bootstrap, AI assistant, messaging and deployment config.
+- Automated pytest suite (162 tests) covering auth, matching, eligibility, requests, offers, direct donor requests, privacy, notifications, admin, profile, hospital photos, security, admin bootstrap, AI assistant, messaging and deployment config.
 
 ---
 
@@ -122,6 +125,12 @@ real, set:
 | `TWILIO_WHATSAPP_NUMBER` | optional WhatsApp sender |
 | `REMINDER_BATCH_LIMIT` | max donors per request (default 20) |
 
+The same credentials also deliver transactional SMS messages: a confirmation
+when a request is posted (to the requester's registered mobile), a direct
+request alert to the chosen donor, and the donor's contact number to the
+requester after the donor replies "I Will Help". Without keys these are logged
+in **preview mode** and never sent or charged.
+
 Reminders contain only the blood group, city, hospital, needed-by date and a
 site link — never requester contact details.
 
@@ -146,7 +155,7 @@ python -m pytest --cov=app --cov-report=term-missing
 
 The suite uses an in-memory SQLite database, so it never touches `instance/bloodlink.db`. CSRF and rate limiting are disabled **only** in the testing configuration.
 
-Latest local result: **142 passed**, 90% total coverage.
+Latest local result: **162 passed**, 90% total coverage.
 
 ### What is covered
 
@@ -158,9 +167,10 @@ Latest local result: **142 passed**, 90% total coverage.
 | `tests/test_donors_search.py` | Filters, pagination, privacy, SQL-injection safety |
 | `tests/test_requests.py` | Create/edit/cancel/expire/fulfil requests, XSS escaping |
 | `tests/test_offers_privacy.py` | Offer lifecycle and contact-reveal rules |
+| `tests/test_donor_requests.py` | Direct requests, "I Will Help", contact sharing, SMS previews |
 | `tests/test_notifications.py` | Inbox isolation, read/unread, unread API |
 | `tests/test_admin.py` | Access control, suspension, request moderation, audit log |
-| `tests/test_profile.py` | Profile updates, validation, availability, password change |
+| `tests/test_profile.py` | Profile updates, validation, availability, password change, hospital photos |
 | `tests/test_security.py` | Headers, cookie flags, masking, role-injection resistance |
 | `tests/test_ai_assistant.py` | Chat endpoint, local answers, provider fallback, privacy |
 | `tests/test_messaging.py` | SMS/WhatsApp preview, donor selection, admin access, audit log |
@@ -193,7 +203,7 @@ normalised to the psycopg 3 driver automatically.
 │   ├── constants.py           # Blood groups, urgencies, statuses
 │   ├── extensions.py          # SQLAlchemy, Login, CSRF, Limiter, Mail, Migrate
 │   ├── forms.py               # WTForms with server-side validation
-│   ├── models/                # User, BloodRequest, DonorResponse, Donation, ...
+│   ├── models/                # User, BloodRequest, DonorResponse, DonorRequest, HospitalPhoto, ...
 │   ├── services/
 │   │   ├── matching.py        # Compatibility matrix, ranking, nearby requests
 │   │   ├── eligibility.py     # Cooldown, age and availability rules
@@ -202,10 +212,11 @@ normalised to the psycopg 3 driver automatically.
 │   │   ├── tokens.py          # Single-use verification/reset tokens
 │   │   ├── mailer.py          # Optional SMTP (logs links in development)
 │   │   ├── ai.py              # Offline/online assistant answers
-│   │   ├── messaging.py       # SMS / WhatsApp reminders (Twilio + preview)
+│   │   ├── messaging.py       # SMS / WhatsApp reminders and request alerts
+│   │   ├── donor_requests.py  # Direct request rules and contact reveal
 │   │   └── audit.py           # Admin audit trail
-│   ├── blueprints/            # main, auth, donors, requests, offers, profile,
-│   │                          # notifications, admin, ai
+│   ├── blueprints/            # main, auth, donors, donor_requests, requests,
+│   │                          # offers, profile, notifications, admin, ai
 │   ├── templates/             # Jinja layouts, macros, pages, error states
 │   ├── static/css/app.css     # Design system and responsive layout
 │   └── static/js/app.js       # Progressive enhancements
@@ -239,14 +250,16 @@ normalised to the psycopg 3 driver automatically.
    - the request becomes `matched`,
    - the donor sees the requester's phone number,
    - the requester sees the donor's full phone number.
-6. After the donation, the requester marks the request **fulfilled**. A donation row is created, the donor's `last_donation_date` is set, availability is switched off and the 90-day cooldown begins.
-7. Declined, withdrawn, cancelled and expired paths are all handled without leaking contact details.
+6. Alternatively, the requester opens a donor profile and sends a **direct request**. The donor replies **"I Will Help"** from **Donor requests**; only then is the donor's full number shown to the requester (in-app and by SMS). Donors can attach hospital photos to their profile from **My profile**.
+7. After the donation, the requester marks the request **fulfilled**. A donation row is created, the donor's `last_donation_date` is set, availability is switched off and the 90-day cooldown begins.
+8. Declined, withdrawn, cancelled and expired paths are all handled without leaking contact details.
 
 ### Privacy rules
 
 - Public donor JSON (`/donors/api/search`) never includes `phone`, `email` or `password_hash`.
 - Donor cards and profiles show a masked phone (e.g. `92******22`).
 - A request's contact number is shown to its owner and to the donor whose offer was accepted.
+- A donor's number appears on the donor directory/profile only after accepting an offer or replying "I Will Help" to a direct request.
 - Other signed-in users see a locked notice instead of the phone number.
 - Suspended accounts cannot sign in and their donor profile returns 404.
 

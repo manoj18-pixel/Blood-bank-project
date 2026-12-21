@@ -26,6 +26,8 @@ from app.services.matching import (
     donor_can_donate_to,
     find_matching_donors,
 )
+from app.services.messaging import is_configured, notify_request_created
+from app.services.notifications import notify
 from app.utils.time import utcnow
 
 bp = Blueprint("requests", __name__)
@@ -118,8 +120,29 @@ def new():
         blood_request = BloodRequest(requester_id=current_user.id, status="open")
         _apply_form(blood_request, form)
         db.session.add(blood_request)
+        db.session.flush()
+        notify(
+            current_user.id,
+            "request_posted",
+            "Request posted",
+            f"Your {blood_request.blood_group} request in {blood_request.city} is live. "
+            "We will alert you when a donor offers help.",
+            link=f"/requests/{blood_request.id}",
+            commit=False,
+        )
         db.session.commit()
-        flash("Your blood request is live. Compatible donors can now offer to help.", "success")
+        notify_request_created(blood_request, current_user)
+        sms_note = (
+            "A confirmation SMS has been sent to your registered mobile number."
+            if is_configured()
+            else "An SMS preview was recorded for your registered mobile number "
+            "(add Twilio keys for real delivery)."
+        )
+        flash(
+            "Your blood request is live. Compatible donors can now offer to help. "
+            + sms_note,
+            "success",
+        )
         return redirect(url_for("requests.detail", request_id=blood_request.id))
 
     return render_template("requests/form.html", form=form, mode="new")

@@ -1,9 +1,10 @@
 """Profile and availability tests (TC-PROF-*)."""
 
 from datetime import date, timedelta
+from io import BytesIO
 
 from app.extensions import db
-from app.models import User
+from app.models import HospitalPhoto, User
 
 
 def profile_payload(user, **overrides):
@@ -182,3 +183,92 @@ def test_change_password_success(client, make_user, login_as):
     db.session.refresh(user)
     assert user.check_password("N3wStrong!23") is True
     assert user.check_password("Str0ngPass!23") is False
+
+
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"fake-png-payload"
+
+
+def test_donor_can_upload_hospital_photo(app, client, make_user, login_as):
+    donor = make_user()
+    login_as(client, donor.email)
+
+    response = client.post(
+        "/profile/photos",
+        data={
+            "photo": (BytesIO(PNG_BYTES), "hospital.png"),
+            "caption": "Donation camp",
+        },
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Hospital photo added" in response.data
+    photo = HospitalPhoto.query.one()
+    assert photo.user_id == donor.id
+    assert photo.data == PNG_BYTES
+    assert photo.caption == "Donation camp"
+
+    served = client.get(f"/profile/photos/{photo.id}")
+    assert served.status_code == 200
+    assert served.content_type == "image/png"
+    assert served.data == PNG_BYTES
+    assert donor.full_name.encode() in client.get(f"/donors/{donor.id}").data
+    assert b"Donation camp" in client.get("/profile/").data
+
+
+def test_fake_image_upload_is_rejected(client, make_user, login_as):
+    donor = make_user()
+    login_as(client, donor.email)
+
+    response = client.post(
+        "/profile/photos",
+        data={"photo": (BytesIO(b"not really a png"), "hospital.png")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"not a valid image" in response.data
+    assert HospitalPhoto.query.count() == 0
+
+
+def test_photo_upload_requires_image_file(client, make_user, login_as):
+    donor = make_user()
+    login_as(client, donor.email)
+
+    response = client.post(
+        "/profile/photos",
+        data={"photo": (BytesIO(PNG_BYTES), "notes.txt")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+
+    assert b"JPG, PNG, WEBP or GIF" in response.data
+    assert HospitalPhoto.query.count() == 0
+
+
+def test_only_owner_can_delete_hospital_photo(app, make_user, login_as):
+    donor = make_user()
+    other = make_user(email="other@example.com", phone="9333333333")
+    photo = HospitalPhoto(
+        user_id=donor.id,
+        filename="hospital.png",
+        content_type="image/png",
+        data=PNG_BYTES,
+    )
+    db.session.add(photo)
+    db.session.commit()
+
+    other_client = app.test_client()
+    login_as(other_client, other.email)
+    assert other_client.post(f"/profile/photos/{photo.id}/delete").status_code == 403
+
+    owner_client = app.test_client()
+    login_as(owner_client, donor.email)
+    response = owner_client.post(
+        f"/profile/photos/{photo.id}/delete", follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert HospitalPhoto.query.count() == 0
+

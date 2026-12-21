@@ -8,7 +8,9 @@ from sqlalchemy import case, func, or_
 
 from app.constants import BLOOD_GROUPS
 from app.extensions import db
-from app.models import User
+from app.forms import DirectDonorRequestForm
+from app.models import DonorRequest, User
+from app.services import donor_requests as donor_request_service
 from app.services.eligibility import eligibility, reason_label
 from app.services.matching import compatible_donor_groups, compatible_recipient_groups
 
@@ -81,6 +83,11 @@ def index():
             if recipient_group in BLOOD_GROUPS
             else []
         ),
+        visible_phone_ids={
+            row["donor"].id
+            for row in rows
+            if donor_request_service.can_view_donor_phone(row["donor"], current_user)
+        },
     )
 
 
@@ -92,6 +99,10 @@ def show(donor_id):
         return render_template("errors/404.html"), 404
 
     ok, reason = eligibility(donor)
+    form = DirectDonorRequestForm()
+    form.city.data = current_user.city
+    form.blood_group.data = current_user.blood_group
+
     return render_template(
         "donors/show.html",
         donor=donor,
@@ -100,6 +111,12 @@ def show(donor_id):
         reason_label=reason_label(reason),
         can_give_to=compatible_recipient_groups(donor.blood_group),
         is_self=donor.id == current_user.id,
+        phone_visible=donor_request_service.can_view_donor_phone(donor, current_user),
+        request_form=form,
+        already_requested=DonorRequest.query.filter_by(
+            donor_id=donor.id, requester_id=current_user.id, status="pending"
+        ).first()
+        is not None,
     )
 
 

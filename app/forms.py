@@ -3,6 +3,7 @@
 from datetime import date
 
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed, FileField, FileRequired
 from wtforms import (
     BooleanField,
     DateField,
@@ -203,3 +204,32 @@ class FulfillForm(FlaskForm):
     def validate_donated_on(self, field):
         if field.data and field.data > date.today():
             raise ValidationError("Donation date cannot be in the future.")
+
+
+class DirectDonorRequestForm(FlaskForm):
+    blood_group = SelectField(
+        "Blood group needed", choices=BLOOD_GROUP_CHOICES, validators=[DataRequired()]
+    )
+    hospital_name = StringField(
+        "Hospital / blood bank", validators=[DataRequired(), Length(min=2, max=160)]
+    )
+    city = StringField("City", validators=[DataRequired(), Length(min=2, max=80)])
+    message = TextAreaField(
+        "Message to the donor", validators=[Optional(), Length(max=500)]
+    )
+    submit = SubmitField("Send request to donor")
+
+
+class HospitalPhotoForm(FlaskForm):
+    photo = FileField(
+        "Hospital photo",
+        validators=[
+            FileRequired(message="Choose a photo first."),
+            FileAllowed(
+                ["jpg", "jpeg", "png", "webp", "gif"],
+                "Only JPG, PNG, WEBP or GIF photos are allowed.",
+            ),
+        ],
+    )
+    caption = StringField("Caption", validators=[Optional(), Length(max=120)])
+    submit = SubmitField("Upload photo")

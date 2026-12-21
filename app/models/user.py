@@ -57,6 +57,24 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan",
         order_by="Donation.donated_on.desc()",
     )
+    sent_donor_requests = db.relationship(
+        "DonorRequest",
+        back_populates="requester",
+        foreign_keys="DonorRequest.requester_id",
+        cascade="all, delete-orphan",
+    )
+    received_donor_requests = db.relationship(
+        "DonorRequest",
+        back_populates="donor",
+        foreign_keys="DonorRequest.donor_id",
+        cascade="all, delete-orphan",
+    )
+    hospital_photos = db.relationship(
+        "HospitalPhoto",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="HospitalPhoto.created_at.desc()",
+    )
     notifications = db.relationship(
         "Notification",
         back_populates="user",

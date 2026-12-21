@@ -48,6 +48,37 @@
         </div>
       </form>
 
+      <div class="card card-pad">
+        <h2>Hospital photos</h2>
+        <p class="muted small">Add photos from your hospital or donation centre. They appear on your donor profile so requesters can see where you donate. JPG, PNG, WEBP or GIF, up to 2 MB each.</p>
+        <form method="post" action="{{ url_for('profile.upload_photo') }}" enctype="multipart/form-data" novalidate>
+          {{ photo_form.hidden_tag() }}
+          <div class="form-grid">
+            {{ field(photo_form.photo) }}
+            {{ field(photo_form.caption, "Optional, e.g. “Donation camp — 12 Dec”.") }}
+          </div>
+          <button class="btn btn-primary" type="submit">{{ photo_form.submit.label.text }}</button>
+        </form>
+
+        {% if current_user.hospital_photos %}
+          <div class="divider"></div>
+          <div class="photo-gallery">
+            {% for photo in current_user.hospital_photos %}
+              <figure class="photo-tile">
+                <img src="{{ url_for('profile.photo', photo_id=photo.id) }}" alt="{{ photo.caption or 'Hospital photo' }}">
+                <figcaption>
+                  {% if photo.caption %}{{ photo.caption }}{% else %}Hospital photo{% endif %}
+                  <form method="post" action="{{ url_for('profile.delete_photo', photo_id=photo.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost btn-sm" type="submit" aria-label="Delete this photo">Remove</button>
+                  </form>
+                </figcaption>
+              </figure>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
       <form class="card card-pad" method="post" action="{{ url_for('profile.change_password') }}" novalidate>
         {{ password_form.hidden_tag() }}
         <h2>Change password</h2>
@@ -93,6 +124,10 @@
             <li>to administrators for moderation only.</li>
           </ul>
           <div class="contact-hidden mt-2">{{ current_user.masked_phone }}</div>
+          <div class="contact-revealed mt-2">
+            <span class="label">Your full number</span>
+            <strong>{{ current_user.phone }}</strong>
+          </div>
         </div>
       </div>
 

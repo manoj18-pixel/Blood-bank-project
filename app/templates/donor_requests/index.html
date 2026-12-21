@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import empty_state %}
+
+{% block title %}Donor requests{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Direct requests</span>
+      <h1>Donor requests</h1>
+      <p class="muted mb-0">Send a request to a chosen donor. Donors reply “I Will Help” and their number is shared only then.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('donors.index') }}">Find a donor</a>
+  </div>
+
+  <div class="workflow-strip">
+    <span class="step"><strong>1</strong> Send a direct request</span>
+    <span class="step"><strong>2</strong> Donor replies “I Will Help”</span>
+    <span class="step"><strong>3</strong> Contact number appears</span>
+  </div>
+
+  <div class="request-columns">
+    <section class="stack">
+      <div class="card-head"><h2>Requests sent to me <span class="badge badge-slate">{{ incoming|length }}</span></h2></div>
+      {% if incoming %}
+        {% for item in incoming %}
+          <article class="card card-pad request-card">
+            <div class="flex-between">
+              <div>
+                <h3 class="mb-0">{{ item.requester.full_name }} needs {{ item.blood_group }}</h3>
+                <p class="muted small mb-0">{{ item.hospital_name }}, {{ item.city }} · {{ item.created_at|dt("%d %b %Y, %I:%M %p") }}</p>
+              </div>
+              {% if item.status == "pending" %}<span class="badge badge-amber">Awaiting reply</span>
+              {% elif item.status == "accepted" %}<span class="badge badge-green">You will help</span>
+              {% else %}<span class="badge badge-slate">Declined</span>{% endif %}
+            </div>
+            {% if item.message %}<p class="request-message">“{{ item.message }}”</p>{% endif %}
+            {% if item.status == "pending" %}
+              <form method="post" action="{{ url_for('donor_requests.accept', request_id=item.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-primary btn-sm" type="submit">I Will Help</button>
+              </form>
+              <form method="post" action="{{ url_for('donor_requests.decline', request_id=item.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline btn-sm" type="submit">Cannot help</button>
+              </form>
+            {% elif item.status == "accepted" %}
+              <p class="field-hint mb-0">Accepted {{ item.responded_at|dt("%d %b %Y, %I:%M %p") }}. Your number was shared with {{ item.requester.full_name.split()[0] }} by SMS and in-app alert.</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% else %}
+        {{ empty_state("No requests yet", "When someone asks you directly, it will appear here with an SMS alert.") }}
+      {% endif %}
+    </section>
+
+    <section class="stack">
+      <div class="card-head"><h2>Requests I sent <span class="badge badge-slate">{{ outgoing|length }}</span></h2></div>
+      {% if outgoing %}
+        {% for item in outgoing %}
+          <article class="card card-pad request-card">
+            <div class="flex-between">
+              <div>
+                <h3 class="mb-0">To {{ item.donor.full_name }} · {{ item.blood_group }}</h3>
+                <p class="muted small mb-0">{{ item.hospital_name }}, {{ item.city }} · {{ item.created_at|dt("%d %b %Y, %I:%M %p") }}</p>
+              </div>
+              {% if item.status == "pending" %}<span class="badge badge-amber">Waiting</span>
+              {% elif item.status == "accepted" %}<span class="badge badge-green">Accepted</span>
+              {% else %}<span class="badge badge-slate">Declined</span>{% endif %}
+            </div>
+            {% if item.message %}<p class="request-message">“{{ item.message }}”</p>{% endif %}
+            {% if item.status == "accepted" %}
+              <div class="contact-revealed">
+                <span class="label">{{ item.donor.full_name }} agreed to help — contact number</span>
+                <strong>{{ item.donor.phone }}</strong>
+              </div>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('donors.show', donor_id=item.donor_id) }}">View donor profile</a>
+            {% elif item.status == "pending" %}
+              <p class="field-hint mb-0">We messaged {{ item.donor.full_name.split()[0] }} on their registered mobile number. Their number stays hidden until they accept.</p>
+            {% else %}
+              <p class="field-hint mb-0">This donor could not help this time. Try another compatible donor.</p>
+              <a class="btn btn-outline btn-sm" href="{{ url_for('donors.index') }}">Find another donor</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% else %}
+        {{ empty_state("No direct requests", "Open a donor profile and ask them directly to donate.", url_for('donors.index'), "Find donors") }}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

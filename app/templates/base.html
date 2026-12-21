@@ -31,6 +31,7 @@
           <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
           <a href="{{ url_for('donors.index') }}">Find donors</a>
           <a href="{{ url_for('requests.index') }}">Requests</a>
+          <a href="{{ url_for('donor_requests.index') }}">Donor requests</a>
           <a class="nav-bell" href="{{ url_for('notifications.index') }}">
             Notifications
             {% if unread_notifications %}<span class="badge badge-count">{{ unread_notifications }}</span>{% endif %}
