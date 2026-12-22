@@ -4,7 +4,7 @@ A community blood-donor matching platform built with **HTML, CSS, JavaScript, Py
 
 Blood is **never bought or sold** on BloodLink. There are no payments, no middlemen and no medical claims. The hospital or licensed blood bank always performs screening and cross-matching.
 
-> 📘 For a complete explanation of languages, technologies, features, working process, architecture, database schema, modules and future enhancements, see [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md).
+> 📘 For a complete explanation of languages, technologies, features, working process, architecture, database schema, modules and future enhancements, see [`PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) · [PDF version](PROJECT_DOCUMENTATION.pdf).
 
 ---
 
@@ -239,6 +239,7 @@ normalised to the psycopg 3 driver automatically.
 ├── DEPLOYMENT.md              # Hosting and public-link guide
 ├── PROJECT_PLAN.md            # Full architecture, schema, routes and test plan
 ├── PROJECT_DOCUMENTATION.md   # Complete project documentation
+├── PROJECT_DOCUMENTATION.pdf  # Printable PDF version
 ├── .env.example
 └── README.md
 ```
