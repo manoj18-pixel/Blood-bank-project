@@ -15,7 +15,17 @@ from sqlalchemy import or_
 
 from app.constants import REQUEST_STATUSES
 from app.extensions import db
-from app.models import AuditLog, BloodRequest, Donation, DonorResponse, User
+from app.forms import AdminMessageForm
+from app.models import (
+    AdminMessage,
+    AuditLog,
+    BloodRequest,
+    Donation,
+    DonorResponse,
+    EmergencyAlert,
+    User,
+)
+from app.services.alerts import resolve_alert, send_admin_message
 from app.services.audit import log_action
 from app.services.messaging import CHANNELS, broadcast_reminder, is_configured
 from app.services.notifications import notify
@@ -229,3 +239,104 @@ def remove_request(request_id):
     )
     flash("Request removed.", "success")
     return redirect(url_for("admin.requests"))
+
+
+@bp.get("/emergency")
+@admin_required
+def emergency():
+    status = (request.args.get("status") or "").strip()
+    query = EmergencyAlert.query
+    if status in {"new", "contacted", "resolved"}:
+        query = query.filter(EmergencyAlert.status == status)
+    alerts = query.order_by(EmergencyAlert.created_at.desc()).limit(100).all()
+    counts = {
+        s: EmergencyAlert.query.filter_by(status=s).count()
+        for s in ("new", "contacted", "resolved")
+    }
+    return render_template(
+        "admin/emergency.html",
+        alerts=alerts,
+        status=status,
+        counts=counts,
+    )
+
+
+@bp.post("/emergency/<int:alert_id>/resolve")
+@admin_required
+def resolve_emergency(alert_id):
+    alert = db.get_or_404(EmergencyAlert, alert_id)
+    if alert.status == "resolved":
+        flash("This emergency alert is already resolved.", "info")
+    else:
+        resolve_alert(alert, current_user)
+        flash(f"Emergency alert #{alert.id} marked as resolved.", "success")
+    return redirect(url_for("admin.emergency"))
+
+
+@bp.route("/emergency/<int:alert_id>/reply", methods=["GET", "POST"])
+@admin_required
+def reply_emergency(alert_id):
+    alert = db.get_or_404(EmergencyAlert, alert_id)
+    form = AdminMessageForm()
+    form.recipient_id.choices = [(0, "All active users")]
+    form.recipient_id.data = 0
+    if form.validate_on_submit():
+        result = send_admin_message(
+            current_user,
+            form.title.data,
+            form.body.data,
+            form.channel.data,
+            alert=alert,
+        )
+        if result["preview"]:
+            flash(
+                "Reply saved. SMS/WhatsApp is in preview mode (Twilio not configured); "
+                f"{result['delivered']} message queued in preview.",
+                "info",
+            )
+        else:
+            flash(f"Reply sent to {alert.phone}.", "success")
+        return redirect(url_for("admin.emergency"))
+    return render_template("admin/emergency_reply.html", alert=alert, form=form)
+
+
+@bp.route("/messages", methods=["GET", "POST"])
+@admin_required
+def messages():
+    form = AdminMessageForm()
+    users = User.query.filter(User.status == "active").order_by(User.full_name.asc()).all()
+    form.recipient_id.choices = [(0, "All active users")] + [
+        (u.id, f"{u.full_name} ({u.blood_group}, {u.city})") for u in users
+    ]
+    if form.validate_on_submit():
+        result = send_admin_message(
+            current_user,
+            form.title.data,
+            form.body.data,
+            form.channel.data,
+            recipient_id=form.recipient_id.data or None,
+        )
+        if result["preview"]:
+            flash(
+                f"Message saved and delivered in-app to {result['recipients']} user(s). "
+                "SMS/WhatsApp is in preview mode (Twilio not configured).",
+                "info",
+            )
+        else:
+            flash(
+                f"Message delivered to {result['recipients']} user(s).",
+                "success",
+            )
+        return redirect(url_for("admin.messages"))
+
+    history = AdminMessage.query.order_by(AdminMessage.created_at.desc()).limit(30).all()
+    recent_alerts = EmergencyAlert.query.order_by(
+        EmergencyAlert.created_at.desc()
+    ).limit(5).all()
+    return render_template(
+        "admin/messages.html",
+        form=form,
+        history=history,
+        recent_alerts=recent_alerts,
+        messaging_configured=is_configured(),
+    )

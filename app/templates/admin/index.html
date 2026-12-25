@@ -13,8 +13,10 @@
     </div>
     <div class="btn-row">
       <a class="btn btn-outline btn-sm" href="{{ url_for('admin.users') }}">Manage users</a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.requests') }}">Manage requests</a>
       <a class="btn btn-outline btn-sm" href="{{ url_for('admin.reminders') }}">AI reminders</a>
-      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.requests') }}">Manage requests</a>
+      <a class="btn btn-danger btn-sm" href="{{ url_for('admin.emergency') }}">Emergency alerts</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.messages') }}">Messages</a>
     </div>
   </div>
 

@@ -1,0 +1,21 @@
+<form class="emergency-form" method="post" action="{{ url_for('emergency.submit') }}">
+  {{ form.hidden_tag() }}
+  <input type="hidden" name="source" value="{{ form_source|default('home') }}">
+  <div class="field">
+    <label class="field-label" for="emergency-phone">{{ form.phone.label.text }}</label>
+    {{ form.phone(class="input", id="emergency-phone", placeholder="e.g. 98XXXXXXXX", autocomplete="tel", inputmode="tel") }}
+    {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors[0] }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label class="field-label" for="emergency-name">{{ form.full_name.label.text }}</label>
+    {{ form.full_name(class="input", id="emergency-name", placeholder="Your full name", autocomplete="name") }}
+    {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors[0] }}</div>{% endif %}
+  </div>
+  <div class="field">
+    <label class="field-label" for="emergency-hospital">{{ form.hospital_name.label.text }}</label>
+    {{ form.hospital_name(class="input", id="emergency-hospital", placeholder="Hospital / blood bank name") }}
+    {% if form.hospital_name.errors %}<div class="field-error">{{ form.hospital_name.errors[0] }}</div>{% endif %}
+  </div>
+  <button class="btn btn-danger btn-block" type="submit">🚨 {{ form.submit.label.text }}</button>
+  <p class="emergency-note">Only BloodLink admins receive these details. This is not an ambulance service — for a life-threatening emergency, call your local emergency number immediately.</p>
+</form>

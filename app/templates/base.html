@@ -48,6 +48,7 @@
           </form>
         {% else %}
           <a href="{{ url_for('main.index') }}">Home</a>
+          <a href="{{ url_for('emergency.index') }}">Emergency</a>
           <a href="{{ url_for('main.guide') }}">How it works</a>
           <a href="{{ url_for('auth.login') }}">Sign in</a>
           <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Join the community</a>

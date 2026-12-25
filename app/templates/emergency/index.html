@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency alert{% endblock %}
+
+{% block content %}
+<div class="container page-narrow">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Urgent help</span>
+      <h1>Send an emergency alert</h1>
+      <p class="muted mb-0">Give your phone number, your name and the hospital name. BloodLink admins will see the alert and can reach out to you.</p>
+    </div>
+  </div>
+
+  <div class="emergency-panel emergency-panel-solo">
+    <div class="emergency-card">
+      <span class="badge badge-critical">Emergency alert</span>
+      {% set form_source = "page" %}
+      {% include "partials/emergency_form.html" %}
+    </div>
+  </div>
+
+  <div class="callout callout-warning mt-2">
+    <strong>Important:</strong> BloodLink is not an ambulance or emergency service. If someone's life is at risk, call the nearest hospital / emergency number immediately. Never pay anyone for blood.
+  </div>
+</div>
+{% endblock %}

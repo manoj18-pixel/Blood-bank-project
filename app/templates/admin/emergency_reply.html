@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field %}
+
+{% block title %}Reply to emergency #{{ alert.id }} · Admin{% endblock %}
+
+{% block content %}
+<div class="container page-narrow">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Administrator</span>
+      <h1>Reply to emergency #{{ alert.id }}</h1>
+      <p class="muted mb-0">Send a direct message to {{ alert.full_name }} at {{ alert.phone }} ({{ alert.hospital_name }}).</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.emergency') }}">Back to alerts</a>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.title, "Short subject line, e.g. BloodLink admin contact") }}
+      {{ field(form.body, "Your reply to this person (max 1000 characters)") }}
+      {{ field(form.channel, "Choose in-app (registered users only), SMS, or WhatsApp") }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Send reply</button>
+        <a class="btn btn-ghost" href="{{ url_for('admin.emergency') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="callout callout-warning mt-2">
+    <strong>Note:</strong> SMS/WhatsApp works in preview mode until Twilio credentials are configured. If a matching user account exists, an in-app notification is also created.
+  </div>
+</div>
+{% endblock %}

@@ -233,3 +233,46 @@ class HospitalPhotoForm(FlaskForm):
     )
     caption = StringField("Caption", validators=[Optional(), Length(max=120)])
     submit = SubmitField("Upload photo")
+
+
+class EmergencyForm(FlaskForm):
+    """Public emergency alert — phone first, then name and hospital."""
+
+    phone = StringField(
+        "Phone number",
+        validators=[
+            DataRequired(),
+            Regexp(PHONE_REGEX, message="Enter a valid phone number (7–20 characters)."),
+        ],
+    )
+    full_name = StringField(
+        "Your name", validators=[DataRequired(), Length(min=2, max=80)]
+    )
+    hospital_name = StringField(
+        "Hospital name", validators=[DataRequired(), Length(min=2, max=160)]
+    )
+    submit = SubmitField("Send emergency alert")
+
+
+class AdminMessageForm(FlaskForm):
+    """Compose a message from an administrator to one or all users."""
+
+    recipient_id = SelectField(
+        "Send to", coerce=int, choices=[(0, "All active users")]
+    )
+    title = StringField(
+        "Subject", validators=[DataRequired(), Length(min=2, max=120)]
+    )
+    body = TextAreaField(
+        "Message", validators=[DataRequired(), Length(min=2, max=1000)]
+    )
+    channel = SelectField(
+        "Delivery",
+        choices=[
+            ("in_app", "In-app notification"),
+            ("sms", "In-app + SMS"),
+            ("whatsapp", "In-app + WhatsApp"),
+        ],
+        default="in_app",
+    )
+    submit = SubmitField("Send message")

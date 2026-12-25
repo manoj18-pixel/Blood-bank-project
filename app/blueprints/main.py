@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, render_template
 from flask_login import current_user, login_required
 
 from app.extensions import db
+from app.forms import EmergencyForm
 from app.models import BloodRequest, Donation, DonorResponse, User
 from app.services.eligibility import eligibility, reason_label
 from app.services.matching import matching_requests_for_donor
@@ -44,7 +45,12 @@ def index():
         .limit(3)
         .all()
     )
-    return render_template("main/index.html", stats=stats, recent_requests=recent_requests)
+    return render_template(
+        "main/index.html",
+        stats=stats,
+        recent_requests=recent_requests,
+        form=EmergencyForm(),
+    )
 
 
 @bp.get("/dashboard")

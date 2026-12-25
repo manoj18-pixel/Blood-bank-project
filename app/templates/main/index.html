@@ -14,6 +14,7 @@
         <div class="btn-row hero-cta">
           <a class="btn btn-primary" href="{{ url_for('requests.new') if current_user.is_authenticated else url_for('auth.register') }}">I need blood</a>
           <a class="btn btn-outline" href="{{ url_for('donors.index') if current_user.is_authenticated else url_for('auth.register') }}">I want to donate</a>
+          <a class="btn btn-danger" href="#emergency">🚨 Emergency <span class="badge badge-count">New</span></a>
           <a class="btn btn-ghost" href="{{ url_for('main.guide') }}">▶ Play guide video</a>
         </div>
         <div class="trust-row">
@@ -64,6 +65,27 @@
       <div class="stat">
         <div class="stat-value">{{ stats.fulfilled }}</div>
         <div class="stat-label">Requests fulfilled</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="emergency-section" id="emergency">
+  <div class="container">
+    <div class="emergency-panel">
+      <div class="emergency-copy">
+        <span class="eyebrow">Urgent help</span>
+        <h2>Need help right now? Alert our admins</h2>
+        <p class="muted">Share your phone number, your name, and the hospital name. BloodLink admins receive the alert immediately and can contact you or message you directly. No account needed.</p>
+        <div class="trust-row">
+          <span><span class="dot"></span> Sent only to admins</span>
+          <span><span class="dot"></span> No payments</span>
+        </div>
+        <a class="small" href="{{ url_for('emergency.index') }}">Open emergency page &rarr;</a>
+      </div>
+      <div class="emergency-card">
+        <span class="badge badge-critical">Emergency alert</span>
+        {% include "partials/emergency_form.html" %}
       </div>
     </div>
   </div>

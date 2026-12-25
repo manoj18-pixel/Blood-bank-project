@@ -50,6 +50,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.blueprints.auth import bp as auth_bp
     from app.blueprints.donors import bp as donors_bp
     from app.blueprints.donor_requests import bp as donor_requests_bp
+    from app.blueprints.emergency import bp as emergency_bp
     from app.blueprints.main import bp as main_bp
     from app.blueprints.notifications import bp as notifications_bp
     from app.blueprints.offers import bp as offers_bp
@@ -61,6 +62,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(donors_bp, url_prefix="/donors")
     app.register_blueprint(donor_requests_bp, url_prefix="/donor-requests")
+    app.register_blueprint(emergency_bp)
     app.register_blueprint(requests_bp, url_prefix="/requests")
     app.register_blueprint(offers_bp)
     app.register_blueprint(profile_bp, url_prefix="/profile")

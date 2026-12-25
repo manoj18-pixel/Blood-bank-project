@@ -1144,6 +1144,7 @@ select.input { appearance: auto; }
   .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-disclaimer { grid-column: 1 / -1; }
+  .emergency-panel { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
@@ -1182,6 +1183,7 @@ select.input { appearance: auto; }
   .info-row { flex-direction: column; gap: 0.15rem; }
   .info-row dd { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; gap: 1.6rem; }
+  .emergency-panel { padding: 1.4rem; }
 }
 
 @media (max-width: 520px) {
@@ -1445,6 +1447,41 @@ select.input { appearance: auto; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.35); }
   50% { box-shadow: 0 0 0 6px rgba(183, 28, 28, 0); }
 }
+
+/* ------------------------------------------------- emergency + admin messages */
+.emergency-section { padding: 0 0 2.5rem; }
+.emergency-section .container { width: min(100% - 2rem, 1180px); }
+.emergency-panel {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2rem;
+  align-items: start;
+  padding: 2rem 2.2rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #fff5f5 0%, #fff 60%, #fff8f1 100%);
+  border: 1px solid #f6c6c6;
+  box-shadow: var(--shadow-md);
+}
+.emergency-panel-solo { padding: 0; background: none; border: 0; box-shadow: none; }
+.emergency-copy h2 { margin-top: 0.35rem; color: var(--red-700, #b71c1c); }
+.emergency-copy .trust-row { margin: 1rem 0; }
+.emergency-card {
+  background: #fff;
+  border: 1px solid #f3c2c2;
+  border-top: 4px solid var(--red-600, #c62828);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.emergency-form .field { margin-bottom: 0.85rem; }
+.emergency-form .btn-danger { margin-top: 0.25rem; }
+.emergency-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--slate-500, #64748b);
+}
+.page-narrow { max-width: 760px; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-art *, .step-icon, .ai-chat *, .ai-msg, .ai-thinking span,

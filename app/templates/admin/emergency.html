@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency alerts · Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Administrator</span>
+      <h1>Emergency alerts</h1>
+      <p class="muted mb-0">Alerts submitted from the home page or emergency page. Review, reply, and resolve.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">Overview</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.messages') }}">Send message</a>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-2">
+    <div class="stat"><div class="stat-value">{{ counts.new }}</div><div class="stat-label">New alerts</div></div>
+    <div class="stat"><div class="stat-value">{{ counts.contacted }}</div><div class="stat-label">Contacted</div></div>
+    <div class="stat"><div class="stat-value">{{ counts.resolved }}</div><div class="stat-label">Resolved</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>All alerts</h2>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.emergency') }}">All</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.emergency', status='new') }}">New</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.emergency', status='contacted') }}">Contacted</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.emergency', status='resolved') }}">Resolved</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Name</th><th>Phone</th><th>Hospital</th><th>Status</th><th>Received</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for alert in alerts %}
+            <tr>
+              <td><strong>{{ alert.full_name }}</strong></td>
+              <td class="nowrap">{{ alert.phone }}</td>
+              <td>{{ alert.hospital_name }}</td>
+              <td><span class="badge badge-{{ 'critical' if alert.status == 'new' else ('amber' if alert.status == 'contacted' else 'green') }}">{{ alert.status|title }}</span></td>
+              <td class="muted small">{{ alert.created_at|dt }}</td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-outline btn-sm" href="{{ url_for('admin.reply_emergency', alert_id=alert.id) }}">Reply</a>
+                  {% if alert.status != 'resolved' %}
+                    <form method="post" action="{{ url_for('admin.resolve_emergency', alert_id=alert.id) }}" class="inline-form" data-confirm="Mark emergency alert #{{ alert.id }} as resolved?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-ghost btn-sm" type="submit">Resolve</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="muted center">No emergency alerts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout callout-warning mt-2">
+    <strong>Privacy:</strong> Emergency contact details are visible only to administrators. Use them solely to respond to the reported emergency.
+  </div>
+</div>
+{% endblock %}

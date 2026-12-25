@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field %}
+
+{% block title %}Messages · Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Administrator</span>
+      <h1>Send a message</h1>
+      <p class="muted mb-0">Message one user or all active users. Every message also appears in their notification inbox.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">Overview</a>
+      <a class="btn btn-danger btn-sm" href="{{ url_for('admin.emergency') }}">Emergency alerts</a>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="split-main stack">
+      <div class="card card-pad">
+        <h2 class="mt-0">Compose message</h2>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {{ field(form.recipient_id, "Pick a user or choose 'All active users'") }}
+          {{ field(form.title) }}
+          {{ field(form.body, "Written directly to the recipient(s) — max 1000 characters") }}
+          {{ field(form.channel, "In-app always delivers to the inbox; SMS/WhatsApp additionally sends to the registered phone") }}
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Send message</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Sent messages</h2><span class="muted small">Last 30</span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Subject</th><th>Audience</th><th>Channel</th><th>Recipients</th><th>Sent</th></tr></thead>
+            <tbody>
+              {% for msg in history %}
+                <tr>
+                  <td>
+                    <strong>{{ msg.title }}</strong>
+                    <div class="muted small">{{ msg.body[:110] }}{{ '…' if msg.body|length > 110 }}</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-slate">{{ msg.audience|title }}</span>
+                    {% if msg.recipient %}<div class="muted small">{{ msg.recipient.full_name }}</div>{% endif %}
+                    {% if msg.target_phone %}<div class="muted small">{{ msg.target_phone }}</div>{% endif %}
+                  </td>
+                  <td><span class="badge badge-{{ 'green' if msg.channel == 'in_app' else 'amber' }}">{{ msg.channel|upper }}</span></td>
+                  <td>{{ msg.recipients_count }}</td>
+                  <td class="muted small">{{ msg.created_at|dt }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="muted center">No messages sent yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <aside class="split-side stack">
+      <div class="card">
+        <div class="card-head"><h2>Latest emergency alerts</h2><a class="small" href="{{ url_for('admin.emergency') }}">View all</a></div>
+        <div class="card-body">
+          {% for alert in recent_alerts %}
+            <div class="notif">
+              <span class="notif-dot{% if alert.status == 'resolved' %} read{% endif %}" aria-hidden="true"></span>
+              <div class="notif-body">
+                <div class="notif-title">{{ alert.full_name }} · {{ alert.status|title }}</div>
+                <div class="notif-text">{{ alert.hospital_name }} · {{ alert.phone }}</div>
+                <div class="notif-time"><a href="{{ url_for('admin.reply_emergency', alert_id=alert.id) }}">Reply &rarr;</a> · {{ alert.created_at|timeago }}</div>
+              </div>
+            </div>
+          {% else %}
+            <p class="muted small mb-0">No emergency alerts yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="callout {{ 'callout-success' if messaging_configured else 'callout-warning' }}">
+        {% if messaging_configured %}
+          <strong>Twilio configured:</strong> messages with SMS or WhatsApp selected are delivered to registered phone numbers.
+        {% else %}
+          <strong>Preview mode:</strong> SMS/WhatsApp messages are logged and counted, not sent. Add Twilio credentials to deliver real messages.
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
