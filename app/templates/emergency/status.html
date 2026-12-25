@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Check emergency reply{% endblock %}
+
+{% block content %}
+<div class="container page-narrow">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Emergency alert</span>
+      <h1>Check admin reply</h1>
+      <p class="muted mb-0">Enter your alert ID and phone number to see messages sent by the admin.</p>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="status-alert-id">Alert ID</label>
+          <input class="input" id="status-alert-id" name="alert_id" type="number" min="1" value="{{ alert_id }}" placeholder="e.g. 12" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="status-phone">Phone number</label>
+          <input class="input" id="status-phone" name="phone" type="tel" value="{{ phone }}" placeholder="Same phone number used in alert" required>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Check reply</button>
+        <a class="btn btn-ghost" href="{{ url_for('emergency.index') }}">Back to emergency</a>
+      </div>
+    </form>
+  </div>
+
+  {% if alert %}
+    <div class="card card-pad mt-2">
+      <div class="card-head">
+        <h2>Alert #{{ alert.id }}</h2>
+        <span class="badge badge-{{ 'critical' if alert.status == 'new' else ('amber' if alert.status == 'contacted' else 'green') }}">{{ alert.status|title }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <tbody>
+            <tr><th>Name</th><td>{{ alert.full_name }}</td></tr>
+            <tr><th>Phone number</th><td><strong>{{ alert.phone }}</strong></td></tr>
+            <tr><th>Hospital</th><td>{{ alert.hospital_name }}</td></tr>
+            <tr><th>Submitted at</th><td>{{ alert.created_at|dt }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-pad mt-2">
+      <div class="card-head"><h2>Admin messages</h2></div>
+      {% if replies %}
+        <div class="notif-list">
+          {% for msg in replies %}
+            <div class="notif unread">
+              <span class="notif-dot" aria-hidden="true"></span>
+              <div class="notif-body">
+                <div class="notif-title">{{ msg.title }}</div>
+                <div class="notif-text">{{ msg.body }}</div>
+                <div class="notif-time">{{ msg.created_at|dt }} · {{ msg.channel|upper }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted mb-0">No admin reply yet. Please keep your phone reachable. If this is life-threatening, call emergency services now.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

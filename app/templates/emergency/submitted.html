@@ -42,6 +42,12 @@
     </div>
   </div>
 
+  <div class="card card-pad mt-2">
+    <div class="card-head"><h2>Admin reply</h2></div>
+    <p class="muted small">Admin message paakka, unga alert ID + phone number use panni check pannunga.</p>
+    <a class="btn btn-outline" href="{{ url_for('emergency.status', alert_id=alert.id, phone=alert.phone) }}">Check admin reply</a>
+  </div>
+
   <div class="btn-row mt-2">
     <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to home</a>
     <a class="btn btn-outline" href="{{ url_for('emergency.index') }}">Send another alert</a>
