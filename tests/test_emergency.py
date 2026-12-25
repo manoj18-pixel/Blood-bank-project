@@ -47,11 +47,16 @@ def test_public_emergency_submission_notifies_admin(client, make_user):
             "phone": "9876543210",
             "full_name": "Urgent Person",
             "hospital_name": "City Care Hospital",
+            "message": "Need O+ blood urgently",
         },
         follow_redirects=True,
     )
     assert resp.status_code == 200
-    assert b"Emergency alert #1" in resp.data
+    assert b"Alert sent to admin" in resp.data
+    assert b"9876543210" in resp.data
+    assert b"Urgent Person" in resp.data
+    assert b"City Care Hospital" in resp.data
+    assert b"Need O+ blood urgently" in resp.data
     assert b"preview mode" in resp.data
     alert = EmergencyAlert.query.one()
     assert alert.phone == "9876543210"
@@ -60,6 +65,7 @@ def test_public_emergency_submission_notifies_admin(client, make_user):
     assert alert.status == "new"
     notif = Notification.query.filter_by(user_id=admin.id, type="emergency_alert").one()
     assert "City Care Hospital" in notif.body
+    assert "Need O+ blood urgently" in notif.body
     assert notif.link == "/admin/emergency"
     assert AuditLog.query.filter_by(action="emergency_alert").count() == 1
 

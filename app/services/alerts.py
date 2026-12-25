@@ -8,21 +8,25 @@ from app.services.notifications import notify
 from app.utils.time import utcnow
 
 
-def emergency_text(alert: EmergencyAlert) -> str:
+def emergency_text(alert: EmergencyAlert, message: str = "") -> str:
     """SMS body sent to admins when an emergency alert is submitted."""
-    return (
-        "BloodLink EMERGENCY ALERT\n"
-        f"Name: {alert.full_name}\n"
-        f"Phone: {alert.phone}\n"
-        f"Hospital: {alert.hospital_name}\n"
-        "Review in Admin -> Emergency alerts."
-    )
+    lines = [
+        "BloodLink EMERGENCY ALERT",
+        f"Name: {alert.full_name}",
+        f"Phone: {alert.phone}",
+        f"Hospital: {alert.hospital_name}",
+    ]
+    if message:
+        lines.append(f"Message: {message[:200]}")
+    lines.append("Review in Admin -> Emergency alerts.")
+    return "\n".join(lines)
 
 
 def create_emergency_alert(
-    full_name: str, phone: str, hospital_name: str
+    full_name: str, phone: str, hospital_name: str, message: str = ""
 ) -> tuple[EmergencyAlert, dict]:
     """Store a public emergency alert and notify all active admins."""
+    message = (message or "").strip()
     alert = EmergencyAlert(
         full_name=full_name.strip(),
         phone=phone.strip(),
@@ -37,8 +41,10 @@ def create_emergency_alert(
         f"{alert.full_name} reported an emergency at {alert.hospital_name}. "
         f"Phone: {alert.phone}."
     )
+    if message:
+        text += f" Message: {message[:300]}"
     normalized = _clean_number(alert.phone)
-    sms_body = emergency_text(alert)
+    sms_body = emergency_text(alert, message)
     for admin in admins:
         notify(
             admin.id,
@@ -55,9 +61,9 @@ def create_emergency_alert(
         None,
         "emergency_alert",
         f"alert:{alert.id}",
-        f"{alert.hospital_name}:{alert.full_name}",
+        f"{alert.hospital_name}:{alert.full_name}" + (f":msg={message[:60]}" if message else ""),
     )
-    return alert, {"admins": len(admins), "preview": not is_configured()}
+    return alert, {"admins": len(admins), "preview": not is_configured(), "message": message}
 
 
 def send_admin_message(

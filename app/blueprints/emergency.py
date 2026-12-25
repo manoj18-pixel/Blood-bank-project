@@ -27,19 +27,15 @@ def submit():
         return redirect(target)
 
     alert, info = create_emergency_alert(
-        form.full_name.data, form.phone.data, form.hospital_name.data
+        form.full_name.data,
+        form.phone.data,
+        form.hospital_name.data,
+        form.message.data or "",
     )
-    if info["preview"]:
-        flash(
-            f"Emergency alert #{alert.id} sent to {info['admins']} admin(s). "
-            "SMS is in preview mode (Twilio not configured). "
-            "If this is life-threatening, call an ambulance immediately.",
-            "info",
-        )
-    else:
-        flash(
-            f"Emergency alert #{alert.id} sent to {info['admins']} admin(s). "
-            "If this is life-threatening, call an ambulance immediately.",
-            "success",
-        )
-    return redirect(target)
+    return render_template(
+        "emergency/submitted.html",
+        alert=alert,
+        message=info.get("message", ""),
+        admins=info["admins"],
+        preview=info["preview"],
+    )

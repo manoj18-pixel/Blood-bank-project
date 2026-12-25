@@ -16,6 +16,11 @@
     {{ form.hospital_name(class="input", id="emergency-hospital", placeholder="Hospital / blood bank name") }}
     {% if form.hospital_name.errors %}<div class="field-error">{{ form.hospital_name.errors[0] }}</div>{% endif %}
   </div>
+  <div class="field">
+    <label class="field-label" for="emergency-message">{{ form.message.label.text }}</label>
+    {{ form.message(class="input", id="emergency-message", rows="3", placeholder="Tell admin what you need (optional)") }}
+    {% if form.message.errors %}<div class="field-error">{{ form.message.errors[0] }}</div>{% endif %}
+  </div>
   <button class="btn btn-danger btn-block" type="submit">🚨 {{ form.submit.label.text }}</button>
   <p class="emergency-note">Only BloodLink admins receive these details. This is not an ambulance service — for a life-threatening emergency, call your local emergency number immediately.</p>
 </form>

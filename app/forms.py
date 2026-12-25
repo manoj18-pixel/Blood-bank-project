@@ -251,6 +251,9 @@ class EmergencyForm(FlaskForm):
     hospital_name = StringField(
         "Hospital name", validators=[DataRequired(), Length(min=2, max=160)]
     )
+    message = TextAreaField(
+        "Message to admin (optional)", validators=[Optional(), Length(max=500)]
+    )
     submit = SubmitField("Send emergency alert")
 
 
