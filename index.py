@@ -50,6 +50,7 @@ _prepare_database_url()
 from app import create_app  # noqa: E402
 from app.bootstrap import ensure_admin_from_env, ensure_default_admin  # noqa: E402
 from app.extensions import db  # noqa: E402
+from app.seed_tn_donors import ensure_tamilnadu_donors  # noqa: E402
 
 app = create_app("production")
 
@@ -57,3 +58,7 @@ with app.app_context():
     db.create_all()
     if not ensure_admin_from_env():
         ensure_default_admin()
+    try:
+        ensure_tamilnadu_donors()
+    except Exception:
+        logging.getLogger(__name__).exception("Could not seed Tamil Nadu donor data.")
